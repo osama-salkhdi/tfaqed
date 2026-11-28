@@ -178,6 +178,9 @@ canvas#chart{width:100%;height:auto;border-radius:12px;border:1px solid var(--li
 .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 18px;border-radius:12px;z-index:60;font-weight:700;box-shadow:var(--shadow);max-width:92vw;text-align:center}
 .loading{text-align:center;padding:40px;color:var(--muted)}
 
+.obs-form{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:8px;align-items:end}
+@media (max-width:640px){ .obs-form{grid-template-columns:1fr} }
+.cred{background:var(--bg);border-radius:12px;padding:10px 12px;margin-top:10px;line-height:2;font-weight:700;word-break:break-all}
 footer{text-align:center;color:var(--muted);font-size:.8rem;padding:20px 16px 30px}
 
 @media (max-width:640px){
@@ -295,6 +298,17 @@ footer{text-align:center;color:var(--muted);font-size:.8rem;padding:20px 16px 30
       <div class="panel-head"><h2>آخر العمليات</h2><span class="muted" id="a-feed-n"></span></div>
       <div id="a-feed" class="feed"></div>
     </div>
+    <div class="panel">
+      <div class="panel-head"><h2>👥 المراقبون</h2><button class="btn ghost sm" id="obs-refresh">↻ تحديث</button></div>
+      <p class="muted" style="margin:0 2px 10px">أنشئ لكل مراقب اسم مستخدم وكلمة سر، وأرسلها له مع رابط الموقع. لا يستطيع أحد أخذ التفقد بدون حساب.</p>
+      <div class="obs-form">
+        <div class="field" style="margin:0"><label>اسم المراقب</label><input id="o-name" placeholder="مثال: أحمد الخطيب"></div>
+        <div class="field" style="margin:0"><label>اسم المستخدم (بالإنكليزية)</label><input id="o-user" dir="ltr" placeholder="ahmad" autocomplete="off" autocapitalize="off"></div>
+        <div class="field" style="margin:0"><label>كلمة السر</label><input id="o-pw" dir="ltr" placeholder="4 أحرف على الأقل" autocomplete="new-password"></div>
+        <button class="btn gold" id="o-add">＋ إنشاء مراقب</button>
+      </div>
+      <div id="obs-list" style="margin-top:12px"></div>
+    </div>
   </section>
 
   <!-- الإحصائيات -->
@@ -335,8 +349,11 @@ footer{text-align:center;color:var(--muted);font-size:.8rem;padding:20px 16px 30
   <section id="v-settings" class="hidden">
     <div class="panel">
       <div class="panel-head"><h2>👤 المراقب</h2></div>
-      <div class="field" style="margin-top:0"><label for="s-name">اسم المراقب</label><input id="s-name" placeholder="مثال: أحمد الخطيب"></div>
-      <button class="btn pri sm" id="s-name-save" style="margin-top:8px">حفظ الاسم</button>
+      <div id="s-me"></div>
+      <div id="s-name-box">
+        <div class="field" style="margin-top:0"><label for="s-name">اسم المراقب</label><input id="s-name" placeholder="مثال: أحمد الخطيب"></div>
+        <button class="btn pri sm" id="s-name-save" style="margin-top:8px">حفظ الاسم</button>
+      </div>
     </div>
     <div class="panel">
       <div class="panel-head"><h2>🔐 دخول المسؤول</h2></div>
@@ -364,8 +381,8 @@ footer{text-align:center;color:var(--muted);font-size:.8rem;padding:20px 16px 30
    (Project Settings › API  أو  زر Connect في أعلى لوحة Supabase)
    إذا تُركت فارغة يعمل النظام بوضع تجريبي محلي على الجهاز فقط.
    ===================================================================== */
-const SUPABASE_URL = "https://xyqodzuzzzuppoyyocjn.supabase.co";   // مثال: "https://abcdefghijkl.supabase.co"
-const SUPABASE_KEY = "sb_publishable_9ZOE-5JjYAxS5jEfqJ8k0g_M0ONpM9F";   // المفتاح العام: anon public  أو  sb_publishable_...  (لا تضع service_role أبداً)
+const SUPABASE_URL = "";   // مثال: "https://abcdefghijkl.supabase.co"
+const SUPABASE_KEY = "";   // المفتاح العام: anon public  أو  sb_publishable_...  (لا تضع service_role أبداً)
 const EXAM_ID = "daraa-2027-stage2";          // معرّف المرحلة الثانية (غيّره لامتحان جديد ليبدأ بسجلات نظيفة)
 const SUPABASE_LIB = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
@@ -488,6 +505,9 @@ const PREF_KEY = "daraa-att-prefs";
 const PREF = Object.assign({name:"",dev:rid()}, lsGet(PREF_KEY)||{});
 lsSet(PREF_KEY,PREF);
 const S = {recs:{},conds:{},finished:{},cfg:{},ready:false};
+const OBS_KEY = "daraa-att-observer";
+let OBS = lsGet(OBS_KEY) || {};            // {token,name,username} للمراقب المسجّل دخوله
+const actor = () => OBS.name || (IS_ADMIN && BE && BE.mode!=="local" ? "المسؤول" : PREF.name) || "مراقب";
 let IS_ADMIN = false;
 let SYNC = {mode:"local",online:navigator.onLine,pending:0,fromCache:false,error:"",live:false};
 const mode = () => MODES[S.cfg.mode] ? S.cfg.mode : DEFAULT_MODE;
@@ -547,16 +567,17 @@ async function SupabaseBackend(){
   let flushing=false;
   async function flush(){
     if(flushing || !navigator.onLine) return;
+    if(!IS_ADMIN && !OBS.token) return;      // ننتظر تسجيل الدخول؛ التعديلات تبقى محفوظة على الجهاز
     const rows=Object.values(outbox); if(!rows.length) return;
     flushing=true;
     try{
-      const now=new Date().toISOString();
-      const {error} = await sb.from(TABLE).upsert(rows.map(r=>({exam:EXAM_ID,coll:r.coll,id:r.id,data:r.data,updated_at:now})),{onConflict:"exam,coll,id"});
+      const {error} = await sb.rpc("tafaqqud_put",{p_token:OBS.token||null,p_rows:rows.map(r=>({exam:EXAM_ID,coll:r.coll,id:r.id,data:r.data}))});
       if(error) throw error;
       rows.forEach(r=>{ const k=k2(r.coll,r.id); if(outbox[k] && outbox[k].v===r.v) delete outbox[k]; });
       saveOut(); SYNC.error="";
     }catch(e){
       console.warn("flush",e);
+      if(/bad_token|invalid input syntax for type uuid/.test(e?.message||"")){ OBS={}; lsSet(OBS_KEY,OBS); flushing=false; showLogin("انتهت صلاحية الدخول أو حُذف الحساب. سجّل الدخول من جديد."); return; }
       if(e && (e.code==="42501" || e.code==="PGRST301" || /permission|JWT|apikey|Invalid API key/i.test(e.message||""))) SYNC.error="perm:"+(e.message||e.code);
     }finally{ flushing=false; onData(); if(!SYNC.error && Object.keys(outbox).length) setTimeout(flush,300); }
   }
@@ -610,7 +631,12 @@ async function SupabaseBackend(){
       await loadAll();
     },
     async adminLogin(email,pw){ const {error}=await sb.auth.signInWithPassword({email,password:pw}); if(error) throw error; IS_ADMIN=true; updateRoleUI(); },
-    async adminLogout(){ await sb.auth.signOut(); IS_ADMIN=false; updateRoleUI(); }
+    async adminLogout(){ await sb.auth.signOut(); IS_ADMIN=false; updateRoleUI(); },
+    flushNow(){ flush(); },
+    async observerLogin(u,p){ const {data,error}=await sb.rpc("observer_login",{p_username:u,p_password:p}); if(error) throw error; return data; },
+    async listObservers(){ const {data,error}=await sb.rpc("admin_list_observers"); if(error) throw error; return data||[]; },
+    async saveObserver(u,n,p){ const {error}=await sb.rpc("admin_save_observer",{p_username:u,p_name:n,p_password:p||""}); if(error) throw error; },
+    async deleteObserver(u){ const {error}=await sb.rpc("admin_delete_observer",{p_username:u}); if(error) throw error; }
   };
 }
 
@@ -627,7 +653,7 @@ const eff = s => R(s.id).st || presumed();
 
 function setRec(id,patch){
   const old=R(id);
-  const rec=Object.assign({st:"",note:"",txt:""}, old, patch, {t:Date.now(), by:PREF.name||"مراقب", dev:PREF.dev, auto:!!patch.auto, hall:HALL});
+  const rec=Object.assign({st:"",note:"",txt:""}, old, patch, {t:Date.now(), by:actor(), dev:PREF.dev, auto:!!patch.auto, hall:HALL});
   if(old.t && old.st && patch.st!==undefined && patch.st!==old.st) rec.prev=old.st;   // تعديل حالة سابقة
   S.recs[id]=rec;            // تحديث فوري للواجهة
   BE.put("att",id,rec);
@@ -640,6 +666,7 @@ function go(v){
   if(ADMIN_VIEWS.includes(v) && !IS_ADMIN) v="hall";
   view=v;
   ["hall","admin","stats","reports","settings"].forEach(x=>$("v-"+x).classList.toggle("hidden",x!==v));
+  if(v==="admin") loadObservers();
   document.querySelectorAll("nav.tabs [data-tab]").forEach(b=>b.classList.toggle("on", b.dataset.tab===v));
   render(true);
   window.scrollTo({top:0});
@@ -648,7 +675,9 @@ document.addEventListener("click",e=>{ const t=e.target.closest("[data-tab]"); i
 
 function updateRoleUI(){
   document.querySelectorAll(".adm").forEach(b=>b.classList.toggle("hidden",!IS_ADMIN));
-  $("who").innerHTML = IS_ADMIN ? `<b>👑 المسؤول</b>` : PREF.name ? `المراقب<br><b>${esc(PREF.name)}</b>` : "";
+  const nm = OBS.name || (BE && BE.mode==="local" ? PREF.name : "");
+  $("who").innerHTML = IS_ADMIN ? `<b>👑 المسؤول</b>` : nm ? `المراقب<br><b>${esc(nm)}</b>` : "";
+  if(BE && BE.mode==="supabase" && !IS_ADMIN && !OBS.token && !$("modal").dataset.lock) showLogin();
   if(!IS_ADMIN && ADMIN_VIEWS.includes(view)) go("hall");
   if(view==="settings") renderSettings();
 }
@@ -743,10 +772,8 @@ function renderHall(){
   $("h-total").textContent = `${list.length} طالباً`;
 
   // طريقة التفقد
-  $("modes").innerHTML = Object.entries(MODES).map(([k,v])=>`<button data-mode="${k}" class="${m===k?"on":""}" ${fin?"disabled":""}>${v.lbl}</button>`).join("");
-  $("mode-hint").innerHTML = fin
-    ? `🔒 طريقة التفقد: <b>${MODES[m].short}</b> — لتغييرها اضغط «إعادة فتح التفقد».`
-    : `💡 ${MODES[m].hint}`;
+  $("modes").innerHTML = Object.entries(MODES).map(([k,v])=>`<button data-mode="${k}" class="${m===k?"on":""}">${v.lbl}</button>`).join("");
+  $("mode-hint").innerHTML = `💡 ${MODES[m].hint}${fin?" <span class=\"muted\">(التفقد منتهٍ: تغيير الطريقة يعيد احتساب الطلاب الذين سُجّلوا تلقائياً فقط)</span>":""}`;
 
   // العدّادات
   const unLbl = fin ? "" : m==="abs" ? "سيُحسبون حضوراً" : m==="pres" ? "سيُحسبون غياباً" : "متبقٍ";
@@ -776,8 +803,14 @@ document.querySelectorAll("[data-f]").forEach(c=>c.addEventListener("click",()=>
 }));
 
 $("modes").addEventListener("click",e=>{
-  const b=e.target.closest("[data-mode]"); if(!b || FIN()) return;
+  const b=e.target.closest("[data-mode]"); if(!b) return;
   const k=b.dataset.mode; if(k===mode()) return;
+  if(FIN()){
+    const to = k==="abs" ? "p" : "a";
+    const changing = all().filter(s=>R(s.id).auto && R(s.id).st && R(s.id).st!==to);
+    if(changing.length && !confirm(`التفقد منتهٍ.\nعند التحويل إلى «${MODES[k].short}» سيصبح ${changing.length} طالباً (ممن سُجّلوا تلقائياً عند الإنهاء) ${to==="p"?"حاضرين":"غائبين"}.\nالتسجيلات اليدوية لا تتغير. متابعة؟`)) return;
+    changing.forEach(s=>setRec(s.id,{st:to,auto:true}));
+  }
   S.cfg=Object.assign({},S.cfg,{mode:k}); BE.setCfg({mode:k});
   toast("طريقة التفقد: "+MODES[k].short);
   renderHall();
@@ -874,14 +907,14 @@ function openAdd(prefill){
     const dup = STUDENTS.find(s=>s.key===norm(name));
     if(dup && !confirm(`يوجد طالب بنفس الاسم في القائمة (رقم ${dup.num}).\nهل تريد إضافته كتقديم شرطي على أي حال؟`)) return;
     const id="c_"+rid();
-    const c={id,name,num:$("c-num").value.trim(),s:$("c-s").value,hall:HALL,t:Date.now(),by:PREF.name||"مراقب",del:false};
+    const c={id,name,num:$("c-num").value.trim(),s:$("c-s").value,hall:HALL,t:Date.now(),by:actor(),del:false};
     S.conds[id]=c; BE.put("conds",id,c);
     setRec(id,{st:"p",note:$("c-note").value});
     m.classList.add("hidden"); $("hq").value="";
     toast("تمت إضافة الطالب ✔"); render(true);
   };
 }
-$("modal").addEventListener("click",e=>{ if(e.target.id==="modal"){ $("modal").classList.add("hidden"); render(true);} });
+$("modal").addEventListener("click",e=>{ if(e.target.id==="modal" && !$("modal").dataset.lock){ $("modal").classList.add("hidden"); render(true);} });
 
 /* ================= الحسابات ================= */
 function compute(){
@@ -1049,9 +1082,9 @@ function exportPNG(){
 $("btn-png").onclick=exportPNG; $("btn-png2").onclick=exportPNG;
 
 $("btn-csv").onclick=()=>{
-  const rows=[["م","الاسم","الرقم الامتحاني","الاختصاص","القاعة","الحالة","تقديم شرطي","ميدالية","ملاحظات","آخر تعديل","بواسطة"]];
+  const rows=[["م","الاسم","الرقم الامتحاني","الاختصاص","القاعة","الحالة","تقديم شرطي","ميدالية","ملاحظات","آخر تعديل"]];
   all().forEach((s,i)=>{ const r=R(s.id), e=eff(s);
-    rows.push([i+1,s.name,s.num,SUBJECTS[s.s]?.name||"",HALL,e==="p"?"حاضر":"غائب",s.cond?"نعم":"",MEDAL.has(s.num)?"نعم":"",r.note==="id"?NOTES.id:r.note==="other"?(r.txt||""):"",r.t?fmtTime(r.t):"",r.by||""]);
+    rows.push([i+1,s.name,s.num,SUBJECTS[s.s]?.name||"",HALL,e==="p"?"حاضر":"غائب",s.cond?"نعم":"",MEDAL.has(s.num)?"نعم":"",r.note==="id"?NOTES.id:r.note==="other"?(r.txt||""):"",r.t?fmtTime(r.t):""]);
   });
   const csv="﻿"+rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(",")).join("\r\n");
   downloadBlob(new Blob([csv],{type:"text/csv;charset=utf-8"}),`التفقد-المرحلة2-${stamp()}.csv`);
@@ -1069,10 +1102,9 @@ async function printReportHTML(){
   const stx=s=>eff(s)==="p"?{td:`<td class="g">حاضر</td>`}:{td:`<td class="r">غائب</td>`};
   const noteOf=s=>{const r=R(s.id); return r.note==="id"?NOTES.id:r.note==="other"?esc(r.txt||""):"";};
   const fin=FIN();
-  const observers=[...new Set(Object.values(S.recs).filter(r=>!r.auto&&r.by).map(r=>r.by))];
   $("print").innerHTML = `
     <div class="p-head"><div><h1>تقرير الحضور والغياب – المرحلة الثانية 2027</h1><div>مكتب الأولمبياد العلمي السوري – درعا | ${CENTER} | ${HALL}</div></div><div>${fmtTime(Date.now())}</div></div>
-    <div class="info">${fin?`انتهى التفقد الساعة <b>${hm(fin)}</b>`:`<b>التفقد لم يُنهَ بعد</b>`}${observers.length?` — المراقبون: ${observers.map(esc).join("، ")}`:""}</div>
+    <div class="info">${fin?`انتهى التفقد الساعة <b>${hm(fin)}</b>`:`<b>التفقد لم يُنهَ بعد</b>`}</div>
     <h2>الملخص</h2>
     <p>العدد الكلي: <b>${T.total}</b> — الحضور: <b>${T.p}</b> (${pct(T.p,T.total)}) — الغياب: <b>${T.a}</b> (${pct(T.a,T.total)}) — بدون وثيقة: <b>${L.noid.length}</b> — تقديم شرطي: <b>${T.cond}</b></p>
     ${subjTable(per,T,subs)}
@@ -1203,7 +1235,6 @@ async function buildReportPDF(){
     try{ await Promise.all([document.fonts.load(`800 30px Cairo`),document.fonts.load(`600 20px Cairo`)]); await document.fonts.ready; }catch(e){}
     const {per,T,L,subs}=compute(), fin=FIN();
     const chart=document.createElement("canvas"); chart.width=1200; chart.height=820; drawChart(chart,per,T,L,subs);
-    const observers=[...new Set(Object.values(S.recs).filter(r=>!r.auto&&r.by).map(r=>r.by))];
     const sub=s=>SUBJECTS[s.s]?.name||"—";
     const nm=s=>({t:s.name+(s.cond?" (شرطي)":""),bold:true});
     const noteOf=s=>{const r=R(s.id); return r.note==="id"?NOTES.id:r.note==="other"?(r.txt||""):"";};
@@ -1213,7 +1244,6 @@ async function buildReportPDF(){
 
     P.h2("الملخص");
     P.text(`تاريخ التقرير: ${fmtTime(Date.now())}   —   ${fin?`انتهى التفقد الساعة ${hm(fin)}`:"التفقد لم يُنهَ بعد"}`);
-    if(observers.length) P.text(`المراقبون: ${observers.join("، ")}`);
     P.text(`العدد الكلي: ${T.total}   —   الحضور: ${T.p} (${pct(T.p,T.total)})   —   الغياب: ${T.a} (${pct(T.a,T.total)})   —   بدون وثيقة: ${L.noid.length}   —   تقديم شرطي: ${T.cond}`,{weight:800,color:PC.navy,gap:52});
     const sc=[["الاختصاص",.28,k=>({t:subName(k),bold:true}),"right"],["الكلي",.12,k=>per[k].total],["الحضور",.12,k=>({t:per[k].p,color:PC.green,bold:true})],["الغياب",.12,k=>({t:per[k].a,color:PC.red,bold:true})],["نسبة الحضور",.13,k=>pct(per[k].p,per[k].total)],["نسبة الغياب",.13,k=>pct(per[k].a,per[k].total)],["شرطي",.10,k=>per[k].cond]];
     P.table(sc,subs,["المجموع الكلي",T.total,{t:T.p,color:PC.green},{t:T.a,color:PC.red},pct(T.p,T.total),pct(T.a,T.total),T.cond]);
@@ -1277,6 +1307,12 @@ $("btn-reset").onclick=async()=>{
 /* ================= الإعدادات ================= */
 function renderSettings(){
   $("s-name").value = PREF.name||"";
+  const local = !BE || BE.mode==="local";
+  $("s-name-box").classList.toggle("hidden",!local);
+  $("s-me").innerHTML = local ? "" : OBS.token
+    ? `<p style="margin:0 0 8px">مسجّل الدخول باسم <b>${esc(OBS.name)}</b> <span class="muted" dir="ltr">(${esc(OBS.username)})</span></p><button class="btn ghost sm" id="obs-out">تسجيل خروج المراقب</button>`
+    : `<p class="muted" style="margin:0">${IS_ADMIN?"أنت داخل بحساب المسؤول.":"لم يتم تسجيل الدخول."}</p>`;
+  if($("obs-out")) $("obs-out").onclick=()=>{ if(!confirm("تسجيل الخروج من هذا الجهاز؟")) return; OBS={}; lsSet(OBS_KEY,OBS); updateRoleUI(); renderSettings(); };
   if(BE && BE.mode==="local"){
     $("s-admin").innerHTML = `<p class="muted">الوضع المحلي: كل الصلاحيات مفعّلة على هذا الجهاز. لتفعيل المزامنة اللحظية أضف بيانات Supabase في أعلى الملف.</p>`;
   } else if(IS_ADMIN){
@@ -1307,6 +1343,107 @@ function askName(){
   $("n-ok").onclick=ok; $("n-name").addEventListener("keydown",e=>{ if(e.key==="Enter") ok(); });
 }
 
+/* ================= تسجيل دخول المراقبين ================= */
+function showLogin(msg, asAdmin){
+  const m=$("modal"); m.dataset.lock="1";
+  let admin=!!asAdmin;
+  const draw=()=>{
+    m.innerHTML=`<div class="box">
+      <h3>${admin?"👑 دخول المسؤول":"🔐 دخول المراقب"}</h3>
+      <p class="muted" style="margin:0">${admin?"البريد الإلكتروني وكلمة المرور الخاصة بحساب المسؤول.":"أدخل اسم المستخدم وكلمة السر التي أعطاك إياها المسؤول."}</p>
+      ${msg?`<div class="err" style="margin:10px 0 0">${esc(msg)}</div>`:""}
+      <div class="field"><label>${admin?"البريد الإلكتروني":"اسم المستخدم"}</label><input id="l-user" dir="ltr" autocomplete="username" autocapitalize="off" ${admin?'type="email"':""}></div>
+      <div class="field"><label>كلمة السر</label><input id="l-pw" type="password" dir="ltr" autocomplete="current-password"></div>
+      <div class="row"><button class="btn pri" id="l-ok">دخول</button></div>
+      <p style="text-align:center;margin:12px 0 0"><button class="btn ghost sm" id="l-switch">${admin?"← دخول كمراقب":"دخول المسؤول 👑"}</button></p>
+    </div>`;
+    m.classList.remove("hidden"); $("l-user").focus();
+    $("l-switch").onclick=()=>{ admin=!admin; msg=""; draw(); };
+    const ok=async()=>{
+      const u=$("l-user").value.trim(), p=$("l-pw").value;
+      if(!u){ $("l-user").focus(); return; } if(!p){ $("l-pw").focus(); return; }
+      $("l-ok").disabled=true; $("l-ok").textContent="جارٍ الدخول…";
+      try{
+        let who;
+        if(admin){ await BE.adminLogin(u,p); who="المسؤول 👑"; }
+        else{
+          const d=await BE.observerLogin(u,p);
+          OBS={token:d.token,name:d.name,username:d.username}; lsSet(OBS_KEY,OBS);
+          PREF.name=d.name; lsSet(PREF_KEY,PREF); who=d.name;
+        }
+        delete m.dataset.lock; m.classList.add("hidden");
+        updateRoleUI(); BE.flushNow && BE.flushNow(); render(true); toast("أهلاً "+who);
+      }catch(e){
+        const t=e?.message||e?.code||"";
+        msg = /bad_login|Invalid login/i.test(t) ? "اسم المستخدم أو كلمة السر غير صحيحة." : !navigator.onLine ? "لا يوجد اتصال بالإنترنت. أول دخول يحتاج إنترنت." : "تعذّر الدخول: "+t;
+        draw();
+      }
+    };
+    $("l-ok").onclick=ok;
+    $("l-pw").addEventListener("keydown",e=>{ if(e.key==="Enter") ok(); });
+  };
+  draw();
+}
+
+/* ================= إدارة المراقبين (للمسؤول) ================= */
+let OBS_LIST=null, OBS_ERR="";
+async function loadObservers(){
+  if(!BE || BE.mode!=="supabase" || !IS_ADMIN){ renderObservers(); return; }
+  try{ OBS_LIST=await BE.listObservers(); OBS_ERR=""; }catch(e){ OBS_ERR=e?.message||String(e); }
+  renderObservers();
+}
+function renderObservers(){
+  const el=$("obs-list"); if(!el) return;
+  if(!BE || BE.mode!=="supabase"){ el.innerHTML=`<p class="muted">إدارة المراقبين تعمل بعد ربط الموقع بـ Supabase.</p>`; return; }
+  if(OBS_ERR){ el.innerHTML=`<div class="err">تعذّر تحميل المراقبين: ${esc(OBS_ERR)}<br>تأكد من تنفيذ ملف supabase-observers.sql في SQL Editor.</div>`; return; }
+  if(!OBS_LIST){ el.innerHTML=`<p class="muted">جارٍ التحميل…</p>`; return; }
+  el.innerHTML = OBS_LIST.length ? `<div class="tbl-wrap"><table><thead><tr><th>#</th><th>الاسم</th><th>اسم المستخدم</th><th>الحالة</th><th></th></tr></thead><tbody>${OBS_LIST.map((o,i)=>`<tr>
+      <td>${i+1}</td><td><b>${esc(o.name)}</b></td><td dir="ltr" style="text-align:right">${esc(o.username)}</td>
+      <td>${o.logged_in?`<span class="tag" style="background:var(--green-bg);color:var(--green)">سجّل الدخول</span>`:`<span class="tag" style="background:var(--navy-soft);color:var(--muted)">لم يدخل بعد</span>`}</td>
+      <td><button class="btn ghost sm" data-obs-pw="${esc(o.username)}">🔑 كلمة سر جديدة</button> <button class="btn danger sm" data-obs-del="${esc(o.username)}">حذف</button></td>
+    </tr>`).join("")}</tbody></table></div>` : `<p class="muted">لا يوجد مراقبون بعد. أضف أول مراقب من النموذج أعلاه.</p>`;
+}
+function showCred(name,user,pw){
+  const link=location.href.split("#")[0];
+  const txt=`نظام التفقد الإلكتروني – المرحلة الثانية\nالرابط: ${link}\nاسم المستخدم: ${user}\nكلمة السر: ${pw}`;
+  const m=$("modal");
+  m.innerHTML=`<div class="box"><h3>✔ بيانات دخول ${esc(name)}</h3>
+    <p class="muted" style="margin:0">أرسلها للمراقب (احفظها الآن، فكلمة السر لا تظهر مرة أخرى):</p>
+    <div class="cred" dir="auto">الرابط: <span dir="ltr">${esc(link)}</span><br>اسم المستخدم: <span dir="ltr">${esc(user)}</span><br>كلمة السر: <span dir="ltr">${esc(pw)}</span></div>
+    <div class="row"><button class="btn pri" id="cr-copy">📋 نسخ</button>${navigator.share?`<button class="btn gold" id="cr-share">📤 مشاركة</button>`:""}<button class="btn ghost" id="cr-close">إغلاق</button></div></div>`;
+  m.classList.remove("hidden");
+  $("cr-copy").onclick=()=>{ (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast("تم النسخ ✔"),()=>prompt("انسخ النص:",txt)); };
+  if($("cr-share")) $("cr-share").onclick=()=>navigator.share({text:txt}).catch(()=>{});
+  $("cr-close").onclick=()=>{ m.classList.add("hidden"); };
+}
+const obsErr = e => { const t=e?.message||String(e); return /not_admin/.test(t)?"هذه العملية للمسؤول فقط.":/missing/.test(t)?"أكمل كل الحقول.":t; };
+$("obs-refresh").onclick=()=>{ OBS_LIST=null; renderObservers(); loadObservers(); };
+$("o-add").onclick=async()=>{
+  const name=$("o-name").value.trim(), user=$("o-user").value.trim().toLowerCase(), pw=$("o-pw").value.trim();
+  if(!name){ $("o-name").focus(); return; }
+  if(!/^[a-z0-9._-]{3,30}$/.test(user)){ alert("اسم المستخدم: 3 أحرف على الأقل، أحرف إنكليزية أو أرقام فقط (بدون فراغات)."); $("o-user").focus(); return; }
+  if(pw.length<4){ alert("كلمة السر: 4 أحرف على الأقل."); $("o-pw").focus(); return; }
+  if(BE.mode!=="supabase"){ alert("إدارة المراقبين تعمل بعد ربط الموقع بـ Supabase."); return; }
+  if(OBS_LIST && OBS_LIST.some(o=>o.username===user) && !confirm(`اسم المستخدم «${user}» موجود مسبقاً. هل تريد تحديث اسمه وكلمة سره؟`)) return;
+  $("o-add").disabled=true;
+  try{ await BE.saveObserver(user,name,pw); $("o-name").value=$("o-user").value=$("o-pw").value=""; await loadObservers(); showCred(name,user,pw); }
+  catch(e){ alert("تعذّر الحفظ: "+obsErr(e)); }
+  finally{ $("o-add").disabled=false; }
+};
+$("obs-list").addEventListener("click",async e=>{
+  const pwB=e.target.closest("[data-obs-pw]"), delB=e.target.closest("[data-obs-del]");
+  if(pwB){
+    const u=pwB.dataset.obsPw, o=(OBS_LIST||[]).find(x=>x.username===u); if(!o) return;
+    const pw=(prompt(`كلمة سر جديدة للمراقب «${o.name}» (4 أحرف على الأقل).\nسيُسجَّل خروجه من كل الأجهزة.`)||"").trim();
+    if(!pw) return; if(pw.length<4){ alert("كلمة السر قصيرة."); return; }
+    try{ await BE.saveObserver(u,o.name,pw); await loadObservers(); showCred(o.name,u,pw); }catch(err){ alert("تعذّر الحفظ: "+obsErr(err)); }
+  } else if(delB){
+    const u=delB.dataset.obsDel, o=(OBS_LIST||[]).find(x=>x.username===u);
+    if(!confirm(`حذف المراقب «${o?.name||u}»؟\nلن يستطيع الدخول بعد الآن (التفقد الذي سجّله يبقى محفوظاً).`)) return;
+    try{ await BE.deleteObserver(u); await loadObservers(); toast("تم الحذف"); }catch(err){ alert("تعذّر الحذف: "+obsErr(err)); }
+  }
+});
+
 /* ================= بدء التشغيل ================= */
 (async function boot(){
   const hasCfg = SUPABASE_URL && SUPABASE_KEY;
@@ -1323,7 +1460,7 @@ function askName(){
   }
   await BE.start();
   updateRoleUI(); renderSync(); go(view);
-  askName();
+  if(BE.mode==="local") askName();
   if(document.fonts) document.fonts.ready.then(()=>{ if(view==="stats") renderStats(); });
 })();
 window.__dbg = {S,compute,setRec:(...a)=>setRec(...a)};
