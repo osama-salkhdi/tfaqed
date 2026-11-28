@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#14206B">
+<title>نظام التفقد الإلكتروني – المرحلة الثانية 2027 | الأولمبياد العلمي السوري – درعا</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#14206B; --navy2:#1E2F8F; --navy-soft:#E8EBF7;
+  --gold:#F2B705; --gold-bg:#FFF6D6; --gold-dark:#8A6400;
+  --green:#2E9E5B; --green-bg:#E3F5EA; --green-line:#9BD7B2;
+  --red:#C8343B;   --red-bg:#FCE6E7;   --red-line:#EFA9AD;
+  --blue:#1E6FD9;  --blue-bg:#E4EFFD;  --blue-line:#9EC3F3;
+  --amber:#B26A00; --amber-bg:#FFF3D9;
+  --bg:#F4F6FB; --card:#FFFFFF; --text:#1B2140; --muted:#5F6787; --line:#DDE2F0;
+  --shadow:0 6px 24px rgba(20,32,107,.10);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:'Cairo',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+.hidden{display:none!important}
+.wrap{max-width:1000px;margin:0 auto;padding:0 16px}
+
+.topbar{background:var(--navy);color:#fff;font-size:.8rem;text-align:center;padding:5px 12px}
+header.site{background:#fff;border-bottom:3px solid var(--gold)}
+.brand{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0}
+.brand .logos{display:flex;align-items:center;gap:10px}
+.brand img{height:46px;width:auto;object-fit:contain}
+.brand .title b{display:block;color:var(--navy);font-size:1.05rem;font-weight:800;line-height:1.3}
+.brand .title span{color:var(--muted);font-size:.82rem}
+.who{font-size:.8rem;color:var(--muted);text-align:left;line-height:1.4}
+.who b{color:var(--navy)}
+
+nav.tabs{position:sticky;top:0;z-index:20;background:var(--navy);box-shadow:0 2px 10px rgba(0,0,0,.12)}
+nav.tabs .wrap{display:flex;gap:4px;padding:6px 16px;overflow-x:auto;align-items:center}
+nav.tabs button{flex:1;min-width:max-content;border:0;background:transparent;color:#C9D0F2;font-weight:700;padding:7px 10px;border-radius:10px;cursor:pointer;white-space:nowrap;font-size:.92rem}
+nav.tabs button.on{background:#fff;color:var(--navy)}
+.sync{position:fixed;bottom:12px;left:12px;z-index:40;font-size:.78rem;font-weight:800;border-radius:20px;padding:5px 12px;white-space:nowrap;box-shadow:0 3px 12px rgba(0,0,0,.18)}
+.sync.ok{background:#D4F3E0;color:#16683A}
+.sync.wait{background:#FFF0C2;color:#7A5600}
+.sync.off{background:#FCD9DB;color:#9B1F26}
+.sync.local{background:#E4E7F3;color:#3B4470}
+
+main{padding:18px 0 60px}
+h2{margin:0;font-size:1.2rem;color:var(--navy)}
+.panel{background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:18px;margin-bottom:16px}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.muted{color:var(--muted);font-size:.88rem}
+.warn{background:var(--amber-bg);color:var(--amber);border-radius:12px;padding:10px 12px;font-size:.9rem;margin-bottom:12px}
+.err{background:var(--red-bg);color:var(--red);border-radius:12px;padding:10px 12px;font-size:.9rem;margin-bottom:12px}
+
+/* ---------- الرئيسية ---------- */
+.hero-card{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;border-radius:20px;padding:20px;margin-bottom:16px;box-shadow:var(--shadow)}
+.hero-card h1{margin:0;font-size:1.35rem}
+.hero-card p{margin:4px 0 0;opacity:.85;font-size:.9rem}
+.pick-title{display:flex;align-items:center;gap:8px;font-weight:800;color:var(--navy);font-size:1.1rem;margin:4px 0 12px}
+.halls{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.hall-tile{background:#fff;border:2px solid var(--line);border-radius:18px;padding:16px 12px;text-align:center;cursor:pointer;transition:.15s;box-shadow:var(--shadow)}
+.hall-tile:hover,.hall-tile:focus-visible{border-color:var(--gold);transform:translateY(-2px);outline:0}
+.hall-tile .no{font-size:2rem;font-weight:800;color:var(--navy);line-height:1.2}
+.hall-tile .lbl{font-size:.8rem;color:var(--muted)}
+.pbar{height:8px;background:var(--navy-soft);border-radius:9px;overflow:hidden;margin:10px 0 6px;display:flex}
+.pbar i{display:block;height:100%;transition:width .4s}
+.hall-tile .cnt{font-size:.8rem;color:var(--muted)}
+.done{display:inline-block;margin-top:4px;font-size:.72rem;font-weight:700;color:var(--green);background:var(--green-bg);border-radius:20px;padding:0 8px}
+
+/* ---------- القاعة ---------- */
+.hall-bar{position:sticky;top:50px;z-index:15;background:var(--bg);padding:8px 0 10px}
+.hall-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.back{border:0;background:var(--navy-soft);color:var(--navy);font-weight:700;border-radius:10px;padding:6px 12px;cursor:pointer}
+.hall-top h2{flex:1}
+.prog{display:flex;gap:6px;flex-wrap:wrap;font-size:.8rem;font-weight:700}
+.pill{border-radius:20px;padding:2px 10px}
+.pill.g{background:var(--green-bg);color:var(--green)}
+.pill.r{background:var(--red-bg);color:var(--red)}
+.pill.n{background:#fff;color:var(--muted);border:1px solid var(--line)}
+.pill.b{background:var(--blue-bg);color:var(--blue)}
+.search{display:flex;align-items:center;gap:8px;background:#fff;border-radius:14px;box-shadow:var(--shadow);padding:6px 12px;border:2px solid transparent}
+.search:focus-within{border-color:var(--gold)}
+.search svg{flex:none;color:var(--navy)}
+.search input{flex:1;border:0;outline:0;font-size:1rem;padding:8px 0;background:transparent;min-width:0}
+.search button{border:0;background:var(--navy-soft);color:var(--navy);font-weight:700;border-radius:9px;padding:4px 10px;cursor:pointer}
+.tools{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center}
+.chip{border:1px solid var(--line);background:#fff;border-radius:20px;padding:3px 12px;font-size:.82rem;font-weight:700;cursor:pointer;color:var(--muted)}
+.chip.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.spacer{flex:1}
+.btn{border:0;border-radius:12px;padding:8px 14px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px;justify-content:center;text-decoration:none}
+.btn.pri{background:var(--navy);color:#fff}
+.btn.gold{background:var(--gold);color:#1B2140}
+.btn.ghost{background:#fff;color:var(--navy);border:1.5px solid var(--line)}
+.btn.danger{background:var(--red-bg);color:var(--red)}
+.btn.sm{padding:5px 10px;font-size:.85rem;border-radius:10px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+
+.sec-title{font-weight:800;color:var(--navy);margin:16px 2px 8px;font-size:.95rem;display:flex;align-items:center;gap:6px}
+.sec-title.blue{color:var(--blue)}
+.list{display:flex;flex-direction:column;gap:8px}
+.st{background:#fff;border:2px solid var(--line);border-radius:14px;padding:10px 12px;transition:background .25s,border-color .25s}
+.st.ok{background:var(--green-bg);border-color:var(--green-line)}
+.st.no{background:var(--red-bg);border-color:var(--red-line)}
+.st.blue{background:var(--blue-bg);border-color:var(--blue-line)}
+.st-row{display:flex;align-items:center;gap:10px}
+.st .idx{flex:none;width:30px;height:30px;border-radius:9px;background:var(--navy-soft);color:var(--navy);display:grid;place-items:center;font-weight:800;font-size:.8rem}
+.st.ok .idx{background:var(--green);color:#fff}
+.st.no .idx{background:var(--red);color:#fff}
+.st.blue .idx{background:var(--blue);color:#fff}
+.st .info{flex:1;min-width:0}
+.st .nm{font-weight:800;font-size:1rem;line-height:1.35}
+.st .meta{font-size:.78rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
+.tag{display:inline-block;border-radius:20px;padding:0 8px;font-size:.72rem;font-weight:700}
+.alert{margin-top:6px;font-size:.82rem;font-weight:700;border-radius:9px;padding:4px 8px;background:#fff;color:var(--blue);border:1px dashed var(--blue-line)}
+.medal{margin-top:6px;font-size:.84rem;font-weight:800;border-radius:9px;padding:4px 10px;background:linear-gradient(90deg,#FFF1C1,#FFE38A);color:var(--gold-dark);border:1.5px solid #E9C04A}
+.notebadge{margin-top:6px;font-size:.8rem;font-weight:700;color:var(--amber);background:var(--amber-bg);border-radius:9px;padding:2px 8px;display:inline-block}
+.edited{margin-top:4px;font-size:.72rem;color:var(--muted)}
+.pending{color:#7A5600;font-weight:700}
+.acts{display:flex;gap:6px;flex:none}
+.acts button{border:2px solid transparent;border-radius:11px;padding:6px 12px;font-weight:800;cursor:pointer;font-size:.9rem;min-width:58px}
+.a-p{background:var(--green-bg);color:var(--green);border-color:var(--green-line)!important}
+.a-p.on{background:var(--green);color:#fff}
+.a-a{background:var(--red-bg);color:var(--red);border-color:var(--red-line)!important}
+.a-a.on{background:var(--red);color:#fff}
+.a-n{background:#fff;color:var(--muted);border-color:var(--line)!important}
+.a-n.on{background:var(--amber-bg);color:var(--amber);border-color:#F1CE85!important}
+.a-h{background:var(--blue);color:#fff}
+.a-h.on{background:var(--green);color:#fff}
+.a-del{background:transparent;color:var(--red);min-width:0!important;padding:6px!important}
+.notebox{margin-top:8px;display:flex;flex-direction:column;gap:6px;background:#fff;border-radius:10px;padding:8px;border:1px solid var(--line)}
+.notebox select,.notebox input,.field input,.field select{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff;outline:0}
+.notebox select:focus,.notebox input:focus,.field input:focus,.field select:focus{border-color:var(--gold)}
+.empty{text-align:center;color:var(--muted);padding:24px;background:#fff;border-radius:14px}
+
+/* ---------- نافذة ---------- */
+.modal{position:fixed;inset:0;background:rgba(15,20,50,.5);z-index:50;display:grid;place-items:center;padding:16px}
+.modal .box{background:#fff;border-radius:18px;padding:18px;width:100%;max-width:440px;max-height:90vh;overflow:auto}
+.modal h3{margin:0 0 4px;color:var(--navy)}
+.field{margin-top:10px}
+.field label{display:block;font-weight:700;font-size:.88rem;margin-bottom:4px}
+.modal .row{display:flex;gap:8px;margin-top:16px}
+.modal .row .btn{flex:1}
+
+/* ---------- لوحة المسؤول والإحصائيات ---------- */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
+.kpi{background:#fff;border-radius:14px;padding:12px;box-shadow:var(--shadow);border-top:4px solid var(--navy)}
+.kpi b{display:block;font-size:1.6rem;font-weight:800;line-height:1.2}
+.kpi span{font-size:.8rem;color:var(--muted)}
+.kpi.g{border-color:var(--green)} .kpi.g b{color:var(--green)}
+.kpi.r{border-color:var(--red)} .kpi.r b{color:var(--red)}
+.kpi.b{border-color:var(--blue)} .kpi.b b{color:var(--blue)}
+.kpi.y{border-color:var(--gold)}
+.live{display:inline-flex;align-items:center;gap:6px;font-size:.8rem;font-weight:800;color:var(--red)}
+.live i{width:9px;height:9px;border-radius:50%;background:var(--red);animation:blink 1.2s infinite}
+@keyframes blink{50%{opacity:.25}}
+.hgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.hcard{background:#fff;border-radius:16px;box-shadow:var(--shadow);padding:14px;border:2px solid var(--line);cursor:pointer}
+.hcard:hover{border-color:var(--gold)}
+.hcard .top{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.hcard .top b{font-size:1.15rem;color:var(--navy)}
+.hcard .big{font-size:1.5rem;font-weight:800;color:var(--navy)}
+.hcard .pbar{height:12px}
+.hcard .nums{display:flex;justify-content:space-between;font-size:.82rem;font-weight:700;gap:6px;flex-wrap:wrap}
+.hcard .last{font-size:.75rem;color:var(--muted);margin-top:6px}
+.feed{display:flex;flex-direction:column;gap:6px;max-height:340px;overflow:auto}
+.feed div{display:flex;gap:8px;align-items:center;font-size:.85rem;background:var(--bg);border-radius:10px;padding:6px 10px}
+.feed .tm{color:var(--muted);font-size:.75rem;flex:none}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+.tbl-wrap{overflow-x:auto;border-radius:12px;border:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;font-size:.88rem;background:#fff}
+th,td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th{background:var(--navy-soft);color:var(--navy);font-weight:800}
+tfoot td{font-weight:800;background:#FAFBFE}
+td.g{color:var(--green);font-weight:700} td.r{color:var(--red);font-weight:700} td.b{color:var(--blue);font-weight:700}
+canvas#chart{width:100%;height:auto;border-radius:12px;border:1px solid var(--line);background:#fff;display:block}
+.actions{display:flex;flex-wrap:wrap;gap:8px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 18px;border-radius:12px;z-index:60;font-weight:700;box-shadow:var(--shadow);max-width:92vw;text-align:center}
+.loading{text-align:center;padding:40px;color:var(--muted)}
+
+footer{text-align:center;color:var(--muted);font-size:.8rem;padding:20px 16px 30px}
+
+@media (max-width:640px){
+  .halls,.hgrid{grid-template-columns:repeat(2,1fr)}
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .st-row{flex-wrap:wrap}
+  .acts{width:100%}
+  .acts button{flex:1;padding:8px 6px}
+  .a-del{flex:0 0 auto!important}
+  .brand img.side{display:none}
+}
+@media (max-width:420px){ .hgrid{grid-template-columns:1fr} }
+
+/* ---------- الطباعة ---------- */
+#print{display:none}
+@media print{
+  @page{size:A4;margin:12mm}
+  body{background:#fff}
+  body>*:not(#print){display:none!important}
+  #print{display:block;font-size:11pt;color:#000}
+  #print h1{font-size:16pt;margin:0;color:var(--navy)}
+  #print h2{font-size:13pt;margin:16px 0 6px;color:var(--navy);border-bottom:2px solid var(--gold);padding-bottom:3px}
+  #print table{font-size:9.5pt}
+  #print th,#print td{padding:4px 6px;border:1px solid #BFC6DA;white-space:normal}
+  #print th{background:#E8EBF7!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #print img{width:100%;max-width:100%;page-break-inside:avoid}
+  #print .p-head{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid var(--navy);padding-bottom:6px;margin-bottom:8px}
+  #print .sig{display:flex;justify-content:space-between;margin-top:30px;font-weight:700}
+  #print tr{page-break-inside:avoid}
+  #print .pb{page-break-before:always}
+}
+/* ---------- طرق التفقد (المرحلة الثانية) ---------- */
+.hero-card.sm{padding:14px 18px;margin-bottom:10px}
+.hero-card.sm h1{font-size:1.15rem}
+.modes{display:flex;gap:6px;background:#fff;border-radius:14px;padding:5px;box-shadow:var(--shadow);margin-bottom:6px;flex-wrap:wrap}
+.modes button{flex:1;border:0;background:transparent;border-radius:10px;padding:8px;font-weight:800;cursor:pointer;color:var(--muted);font-size:.88rem;min-width:max-content}
+.modes button.on{background:var(--navy);color:#fff}
+.modes button:disabled{cursor:not-allowed}
+.modes button:disabled:not(.on){opacity:.45}
+.mode-hint{font-size:.82rem;color:var(--muted);margin:0 4px 8px;font-weight:600}
+.mode-hint b{color:var(--navy)}
+.finbar{background:var(--green-bg);border:1.5px solid var(--green-line);color:#16683A;border-radius:12px;padding:8px 12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-weight:700;margin-top:8px}
+.finbar span{flex:1;min-width:180px}
+.st.pre-p{border-style:dashed;border-color:var(--green-line)}
+.st.pre-a{border-style:dashed;border-color:var(--red-line)}
+.presume{margin-top:4px;font-size:.72rem;font-weight:700}
+.st.pre-p .presume{color:var(--green)} .st.pre-a .presume{color:var(--red)}
+@media print{ #print td.g{color:#1F7A45;font-weight:700} #print td.r{color:#B3261E;font-weight:700} #print .info{margin:4px 0 8px;font-size:10pt} }
+</style>
+</head>
+<body>
+
+<div class="topbar">اختبارات المرحلة الثانية | الأولمبياد العلمي السوري 2027 | محافظة درعا</div>
+<header class="site">
+  <div class="wrap brand">
+    <div class="logos">
+      <img src="https://olympiad-daraa.onrender.com/media/site/66_1.webp" alt="الأولمبياد العلمي السوري" onerror="this.style.display='none'">
+      <div class="title">
+        <b>نظام التفقد الإلكتروني</b>
+        <span>مكتب الأولمبياد العلمي السوري – درعا</span>
+      </div>
+    </div>
+    <div class="who" id="who"></div>
+  </div>
+</header>
+
+<nav class="tabs"><div class="wrap">
+  <button data-tab="hall" class="on">📋 التفقد</button>
+  <button data-tab="admin" class="adm hidden">🛰️ لوحة المسؤول</button>
+  <button data-tab="stats" class="adm hidden">📊 الإحصائيات</button>
+  <button data-tab="reports" class="adm hidden">📄 التقارير</button>
+  <button data-tab="settings">⚙️</button>
+</div></nav>
+
+<main class="wrap">
+  <div id="banner"></div>
+
+  <!-- القاعة -->
+  <section id="v-hall">
+    <div class="hero-card sm">
+      <h1>تفقد المرحلة الثانية – القاعة (101)</h1>
+      <p>المركز الامتحاني: جامعة درعا – كلية التربية الثالثة · <span id="h-total"></span></p>
+    </div>
+    <div id="modes" class="modes"></div>
+    <div id="mode-hint" class="mode-hint"></div>
+    <div class="hall-bar">
+      <div class="hall-top">
+        <h2 id="h-title">القاعة (101)</h2>
+        <div id="h-prog" class="prog"></div>
+      </div>
+      <div class="search">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input id="hq" type="search" placeholder="ابحث بالاسم أو الاسم الثلاثي أو الرقم الامتحاني…" autocomplete="off">
+        <button id="hq-clear" class="hidden" type="button">مسح</button>
+      </div>
+      <div class="tools">
+        <button class="chip on" data-f="all">الكل</button>
+        <button class="chip" data-f="un">لم يُتفقد</button>
+        <button class="chip" data-f="p">حاضر</button>
+        <button class="chip" data-f="a">غائب</button>
+        <span class="spacer"></span>
+        <span id="h-actions" style="display:contents"></span>
+      </div>
+      <div id="h-fin"></div>
+    </div>
+    <div id="h-list"></div>
+  </section>
+
+  <!-- لوحة المسؤول -->
+  <section id="v-admin" class="hidden">
+    <div class="panel-head"><h2>🛰️ متابعة التفقد لحظياً</h2><span class="live"><i></i> مباشر</span></div>
+    <div id="a-kpis" class="kpis"></div>
+    <div id="a-halls" class="hgrid"></div>
+    <div class="panel" style="margin-top:16px">
+      <div class="panel-head"><h2>آخر العمليات</h2><span class="muted" id="a-feed-n"></span></div>
+      <div id="a-feed" class="feed"></div>
+    </div>
+  </section>
+
+  <!-- الإحصائيات -->
+  <section id="v-stats" class="hidden">
+    <div id="stats-note" class="warn"></div>
+    <div id="kpis" class="kpis"></div>
+    <div class="panel">
+      <div class="panel-head"><h2>المخطط البياني</h2><button class="btn ghost sm" id="btn-png">🖼️ تصدير كصورة</button></div>
+      <canvas id="chart" width="1200" height="820"></canvas>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h2>الإحصائيات حسب الاختصاص</h2></div>
+      <div id="hall-table"></div>
+    </div>
+  </section>
+
+  <!-- التقارير -->
+  <section id="v-reports" class="hidden">
+    <div class="panel">
+      <div class="panel-head"><h2>📄 التقارير</h2></div>
+      <div class="actions">
+        <button class="btn pri" id="btn-print">🖨️ طباعة / حفظ التقرير النهائي PDF</button>
+        <button class="btn ghost" id="btn-png2">🖼️ تصدير المخطط كصورة</button>
+        <button class="btn ghost" id="btn-csv">📑 تصدير Excel (CSV)</button>
+        <button class="btn ghost" id="btn-backup">💾 نسخة احتياطية (JSON)</button>
+      </div>
+      <p class="muted" style="margin:10px 2px 0">من نافذة الطباعة اختر «حفظ كـ PDF». التقرير يشمل: الملخص والإحصائيات حسب الاختصاص والمخطط، أسماء الغائبين، من لا يملكون وثيقة، الحاصلين على ميدالية، المقدّمين بشكل شرطي، الملاحظات، والكشف الكامل للحضور مع مكان للتوقيع.</p>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h2>⚠️ إدارة البيانات</h2></div>
+      <button class="btn danger" id="btn-reset">🗑️ مسح كل بيانات التفقد (لكل الأجهزة)</button>
+      <p class="muted" style="margin:8px 2px 0">استخدمه فقط بعد التجربة وقبل يوم الامتحان، وبعد تنزيل نسخة احتياطية.</p>
+    </div>
+  </section>
+
+  <!-- الإعدادات -->
+  <section id="v-settings" class="hidden">
+    <div class="panel">
+      <div class="panel-head"><h2>👤 المراقب</h2></div>
+      <div class="field" style="margin-top:0"><label for="s-name">اسم المراقب</label><input id="s-name" placeholder="مثال: أحمد الخطيب"></div>
+      <button class="btn pri sm" id="s-name-save" style="margin-top:8px">حفظ الاسم</button>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h2>🔐 دخول المسؤول</h2></div>
+      <div id="s-admin"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h2>ℹ️ حالة الاتصال</h2></div>
+      <div id="s-status" class="muted"></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <b>مكتب الأولمبياد العلمي السوري – درعا</b><br>
+  إعداد: المهندس أسامة ياسر الصلخدي
+</footer>
+
+<div id="print"></div>
+<div id="modal" class="modal hidden"></div>
+<span id="sync" class="sync local">…</span>
+
+<script type="module">
+/* =====================================================================
+   ⚙️ الإعدادات — الصق هنا إعدادات مشروع Firebase (Project settings › Your apps › Config)
+   إذا تُركت فارغة يعمل النظام بوضع تجريبي محلي على الجهاز فقط.
+   ===================================================================== */
+const FIREBASE_CONFIG = {
+  apiKey: "",
+  authDomain: "",
+  projectId: "",
+  storageBucket: "",
+  messagingSenderId: "",
+  appId: ""
+};
+const EXAM_ID = "daraa-2027-stage2";          // معرّف المرحلة الثانية (قاعدة بيانات مستقلة عن المرحلة الأولى)
+const FIREBASE_VER = "10.14.1";
+
+/* ===================================================================== */
+const CENTER = "جامعة درعا - كلية التربية الثالثة";
+const HALL = "القاعة (101)";
+const SUBJECTS = {
+  M:{name:"الرياضيات",color:"#14206B",bg:"#E8EBF7"},
+  P:{name:"الفيزياء",color:"#8A4B00",bg:"#FFF1D6"},
+  C:{name:"الكيمياء",color:"#1F7A45",bg:"#E2F5EA"},
+  B:{name:"علم الأحياء",color:"#2B6E1E",bg:"#ECF7DF"},
+  I:{name:"المعلوماتية",color:"#6A1B9A",bg:"#F2E5FA"},
+  N:{name:"العلوم النووية",color:"#B3261E",bg:"#FDE7E6"}
+};
+const SUB_ORDER = ["M","P","C","B","I","N",""];
+const subName = k => SUBJECTS[k]?.name || "غير محدد";
+const NOTES = {id:"لم يحضر وثيقة إثبات شخصية", other:"أخرى"};
+// طلاب حاصلون على ميدالية في مسار اليافعين (حسب الرقم الامتحاني)
+const MEDAL = new Set(["04254","04278","04224","04225","04106","04121"]);
+const MEDAL_TXT = "🏅 طالب حاصل على ميدالية في مسار اليافعين – يمكن أخذ الحضور له دون إثبات شخصية";
+
+// طرق التفقد
+const MODES = {
+  abs: {lbl:"✖ تحديد الغائبين فقط", short:"تحديد الغائبين فقط",
+        hint:"اضغط «غائب» على الطلاب الغائبين فقط، ثم اضغط «إنهاء التفقد» ← <b>يُحسب جميع البقية حاضرين</b>."},
+  pres:{lbl:"✔ تحديد الحاضرين فقط", short:"تحديد الحاضرين فقط",
+        hint:"اضغط «حاضر» على الطلاب الحاضرين فقط، ثم اضغط «إنهاء التفقد» ← <b>يُحسب جميع البقية غائبين</b>."},
+  both:{lbl:"✔✖ حاضر وغائب لكل طالب", short:"حاضر وغائب لكل طالب",
+        hint:"سجّل لكل طالب «حاضر» أو «غائب». عند «إنهاء التفقد» <b>يُحسب من لم يُتفقد غائباً</b>."}
+};
+const DEFAULT_MODE = "abs";
+
+// الصيغة: الاسم|الرقم الامتحاني|رمز الاختصاص
+const RAW = `أحمد ماجد الشبلاق|04003|M
+بتول وسام الناصر|04014|M
+جاد محمد العماري|04020|M
+جمال وليد عجاج|04021|M
+جنى جمال محمود|04022|M
+جنى سلطان العيد|04023|M
+حازم مالك الوادي|04027|M
+حذيفه محمد الكود|04028|M
+حمزه ابراهيم الحريري|04031|M
+حنين شادي فلاح|04033|M
+خديجه باسم عطا|04034|M
+رفال محمد البكري|04043|M
+رقيه عدنان فيصل|04044|M
+رهف ماهر عتمه|04048|M
+زيد عوض الجباوي|04055|M
+زينة عمار الخطيب|04057|M
+سلام ثابت الخطيب|04064|M
+سلسبيل ابراهيم خطاب|04065|M
+ضياء محمدرشيد المقداد|04072|M
+عبدالله محمد ابو الحاج|04078|M
+عبدالملك محمد العمار|04079|M
+عصمت رأفت الرباعي|04083|M
+غنى سامي البلخي|04093|M
+فرح حسين العمارين|04096|M
+لميس أيمن القدور|04106|M
+ليان محمد ابو السل|04107|M
+لين أيمن الجهماني|04110|M
+محمد زكريا الشبلاق|04121|M
+محمد محمود الشتيوي|04124|M
+محمد وسيم الخطيب|04126|M
+مريم سامر البلخي|04129|M
+مريم مأمون العيد|04130|M
+نور محمد الجباوي|04136|M
+هديل وسيم الخطيب|04140|M
+هشام احمد النابلسي|04141|M
+إبراهيم خالد الجراد|04149|P
+ابراهيم محمود الغانم|04150|P
+أحمد قاسم الزعبي|04151|P
+رواد محمد المبارك|04161|P
+سناء اسامه خريبه|04166|P
+شيماء يوسف الكرسوح|04171|P
+محمد اسود الزغير|04178|P
+مراد زهير علي السعد|04179|P
+يارا منير الحلقي|04184|P
+عائشة محمد خير الحسين|04209|C
+مرج ياسر الطعاني|04217|C
+معن عبدالمنعم شباط|04220|C
+ياسمين يامن العمر|04224|C
+يوسف لؤي الواكد|04225|C
+ربيع محمد الرفاعي|04254|B
+رهف علي الزعبي|04257|B
+ريماس احمد الخطيب|04258|B
+غنى رائد الشقنين|04269|B
+لين ثائر العواد|04278|B
+مايا ادهم ابو العلايا|04280|B
+هاجر ابراهيم الزعبي|04292|B
+ريماس فيصل الشريف|04229|I
+تالا زياد الحمد|04293|N
+تالا زياد السويداني|04294|N
+حلا محمد الجباوي|04295|N
+ليمار نضال العوده الله|04299|N`;
+
+/* ================= أدوات ================= */
+const $ = id => document.getElementById(id);
+const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm = s => String(s)
+  .replace(/[ً-ْـ]/g,"")
+  .replace(/[أإآٱ]/g,"ا").replace(/ة/g,"ه").replace(/[ىئ]/g,"ي").replace(/ؤ/g,"و")
+  .replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d))
+  .replace(/\s+/g," ").trim();
+const rid = () => Math.random().toString(36).slice(2,8)+Date.now().toString(36).slice(-4);
+const tag = s => SUBJECTS[s] ? `<span class="tag" style="color:${SUBJECTS[s].color};background:${SUBJECTS[s].bg}">${SUBJECTS[s].name}</span>` : "";
+const fmtTime = t => new Date(t).toLocaleString("ar-SY",{dateStyle:"short",timeStyle:"short"});
+const hm = t => new Date(t).toLocaleTimeString("ar-SY",{hour:"2-digit",minute:"2-digit"});
+const pct = (x,n) => n ? (x/n*100).toFixed(1)+"%" : "0%";
+function toast(msg){ const d=document.createElement("div"); d.className="toast"; d.textContent=msg; document.body.appendChild(d); setTimeout(()=>d.remove(),2600); }
+const lsGet = k => { try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } };
+const lsSet = (k,v) => { try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} };
+
+const STUDENTS = RAW.trim().split("\n").map((line,i)=>{
+  const [name,num,s] = line.split("|");
+  return {id:num.trim(),i:i+1,name:name.trim(),num:num.trim(),s:s.trim(),hall:HALL,key:norm(name)};
+});
+
+/* ================= الحالة ================= */
+const PREF_KEY = "daraa-att-prefs";
+const PREF = Object.assign({name:"",dev:rid()}, lsGet(PREF_KEY)||{});
+lsSet(PREF_KEY,PREF);
+const S = {recs:{},conds:{},finished:{},cfg:{},ready:false};
+let IS_ADMIN = false;
+let SYNC = {mode:"local",online:navigator.onLine,pending:0,fromCache:false,error:""};
+const mode = () => MODES[S.cfg.mode] ? S.cfg.mode : DEFAULT_MODE;
+const FIN = () => S.finished.h0 || null;
+
+/* ================= طبقة البيانات ================= */
+let BE;   // backend
+
+function LocalBackend(){
+  const KEY="daraa-att-local-"+EXAM_ID;
+  const d=Object.assign({recs:{},conds:{},finished:{},cfg:{}}, lsGet(KEY)||{});
+  const save=()=>lsSet(KEY,d);
+  const sync=()=>{ save(); Object.assign(S,d); onData(); };
+  return {
+    mode:"local",
+    async start(){ Object.assign(S,d,{ready:true}); onData(); },
+    put(coll,id,data){ if(coll==="att") d.recs[id]=data; else if(coll==="conds") d.conds[id]=data; sync(); },
+    finish(t){ d.finished.h0=t; sync(); },
+    setCfg(p){ Object.assign(d.cfg,p); sync(); },
+    async resetAll(){ d.recs={};d.conds={};d.finished={}; sync(); },
+    async adminLogin(){ throw new Error("local"); }, async adminLogout(){}
+  };
+}
+
+async function FirebaseBackend(cfg){
+  const base=`https://www.gstatic.com/firebasejs/${FIREBASE_VER}/`;
+  const [A,U,F] = await Promise.all([import(base+"firebase-app.js"),import(base+"firebase-auth.js"),import(base+"firebase-firestore.js")]);
+  const app=A.initializeApp(cfg);
+  const auth=U.getAuth(app);
+  let db;
+  try{ db=F.initializeFirestore(app,{localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})}); }
+  catch(e){ db=F.initializeFirestore(app,{}); console.warn("persistence unavailable",e); }
+  const root=["exams",EXAM_ID];
+  const col = c => F.collection(db,...root,c);
+  const pend = {att:0,conds:0};
+  let unsubs=[];
+
+  function listen(){
+    unsubs.forEach(u=>u()); unsubs=[];
+    const opt={includeMetadataChanges:true};
+    unsubs.push(F.onSnapshot(col("att"),opt,snap=>{
+      const r={}; let p=0; snap.forEach(d=>{ r[d.id]=d.data(); if(d.metadata.hasPendingWrites) p++; });
+      S.recs=r; pend.att=p; SYNC.fromCache=snap.metadata.fromCache; S.ready=true; SYNC.error="";
+      SYNC.pending=pend.att+pend.conds; onData();
+    },err=>{ SYNC.error=err.code||err.message; onData(); }));
+    unsubs.push(F.onSnapshot(col("conds"),opt,snap=>{
+      const r={}; let p=0; snap.forEach(d=>{ r[d.id]=d.data(); if(d.metadata.hasPendingWrites) p++; });
+      S.conds=r; pend.conds=p; SYNC.pending=pend.att+pend.conds; onData();
+    },err=>{ SYNC.error=err.code||err.message; onData(); }));
+    unsubs.push(F.onSnapshot(F.doc(db,...root,"meta","finished"),snap=>{
+      S.finished=snap.exists()?snap.data():{}; onData();
+    },()=>{}));
+    unsubs.push(F.onSnapshot(F.doc(db,...root,"meta","config"),snap=>{
+      S.cfg=snap.exists()?snap.data():{}; onData();
+    },()=>{}));
+  }
+
+  await new Promise(res=>{
+    let first=true;
+    U.onAuthStateChanged(auth,user=>{
+      IS_ADMIN = !!(user && !user.isAnonymous);
+      if(!user){
+        U.signInAnonymously(auth).catch(e=>{ SYNC.error="auth:"+(e.code||e.message); onData(); if(first){first=false;res();} });
+        return;
+      }
+      listen(); updateRoleUI();
+      if(first){first=false;res();}
+    });
+  });
+
+  return {
+    mode:"firebase",
+    async start(){},
+    put(coll,id,data){
+      F.setDoc(F.doc(db,...root,coll,id),data).catch(e=>{ toast("⚠️ تعذّر الحفظ: "+(e.code||e.message)); });
+    },
+    finish(t){
+      F.setDoc(F.doc(db,...root,"meta","finished"),{h0:t},{merge:true}).catch(()=>{});
+    },
+    setCfg(p){
+      F.setDoc(F.doc(db,...root,"meta","config"),p,{merge:true}).catch(e=>{ toast("⚠️ تعذّر الحفظ: "+(e.code||e.message)); });
+    },
+    async resetAll(){
+      for(const c of ["att","conds"]){
+        const snap=await F.getDocs(col(c));
+        let batch=F.writeBatch(db), n=0;
+        for(const d of snap.docs){ batch.delete(d.ref); if(++n%400===0){ await batch.commit(); batch=F.writeBatch(db);} }
+        await batch.commit();
+      }
+      await F.deleteDoc(F.doc(db,...root,"meta","finished"));
+    },
+    async adminLogin(email,pw){ await U.signInWithEmailAndPassword(auth,email,pw); },
+    async adminLogout(){ await U.signOut(auth); }
+  };
+}
+
+/* ================= الطلاب ================= */
+function condStudents(){
+  return Object.values(S.conds).filter(c=>!c.del).map(c=>({id:c.id,i:"ش",name:c.name,num:c.num||"",s:c.s||"",hall:HALL,key:norm(c.name),cond:true}));
+}
+const all = () => STUDENTS.concat(condStudents());
+const R = id => S.recs[id] || {};
+const matches = (s,q) => !q || (/^\d+$/.test(q) ? (s.num && (s.num.includes(q) || s.num.replace(/^0+/,"").startsWith(q.replace(/^0+/,"")))) : q.split(" ").every(t=>s.key.includes(t)));
+// الحالة الفعلية: المسجّلة، أو المفترضة حسب طريقة التفقد لمن لم يُتفقد
+const presumed = () => mode()==="abs" ? "p" : "a";
+const eff = s => R(s.id).st || presumed();
+
+function setRec(id,patch){
+  const old=R(id);
+  const rec=Object.assign({st:"",note:"",txt:""}, old, patch, {t:Date.now(), by:PREF.name||"مراقب", dev:PREF.dev, auto:!!patch.auto, hall:HALL});
+  if(old.t && old.st && patch.st!==undefined && patch.st!==old.st) rec.prev=old.st;   // تعديل حالة سابقة
+  S.recs[id]=rec;            // تحديث فوري للواجهة
+  BE.put("att",id,rec);
+}
+
+/* ================= التنقل ================= */
+let view="hall", filter="all", openNote=null;
+const ADMIN_VIEWS=["admin","stats","reports"];
+function go(v){
+  if(ADMIN_VIEWS.includes(v) && !IS_ADMIN) v="hall";
+  view=v;
+  ["hall","admin","stats","reports","settings"].forEach(x=>$("v-"+x).classList.toggle("hidden",x!==v));
+  document.querySelectorAll("nav.tabs [data-tab]").forEach(b=>b.classList.toggle("on", b.dataset.tab===v));
+  render(true);
+  window.scrollTo({top:0});
+}
+document.addEventListener("click",e=>{ const t=e.target.closest("[data-tab]"); if(t) go(t.dataset.tab); });
+
+function updateRoleUI(){
+  document.querySelectorAll(".adm").forEach(b=>b.classList.toggle("hidden",!IS_ADMIN));
+  $("who").innerHTML = IS_ADMIN ? `<b>👑 المسؤول</b>` : PREF.name ? `المراقب<br><b>${esc(PREF.name)}</b>` : "";
+  if(!IS_ADMIN && ADMIN_VIEWS.includes(view)) go("hall");
+  if(view==="settings") renderSettings();
+}
+
+/* ---------- إعادة الرسم ---------- */
+let renderPending=false;
+function onData(){ renderSync(); render(); }
+function render(force){
+  // لا نعيد رسم القائمة أثناء الكتابة في حقل ملاحظة حتى لا يضيع المؤشر
+  const ae=document.activeElement;
+  if(!force && ae && (ae.matches("[data-txt]") || $("modal").contains(ae))){ renderPending=true; return; }
+  renderPending=false;
+  if(view==="hall") renderHall();
+  else if(view==="admin") renderAdmin();
+  else if(view==="stats") renderStats();
+  else if(view==="settings") renderSettings();
+}
+document.addEventListener("focusout",()=>setTimeout(()=>{ if(renderPending) render(); },50));
+
+function renderSync(){
+  const el=$("sync");
+  SYNC.online=navigator.onLine;
+  if(BE && BE.mode==="local"){ el.className="sync local"; el.textContent="💾 وضع محلي"; return; }
+  if(SYNC.error){ el.className="sync off"; el.textContent="⚠️ خطأ اتصال";
+    $("banner").innerHTML=`<div class="err">⚠️ تعذّر الاتصال بقاعدة البيانات (${esc(SYNC.error)}). ${SYNC.error.startsWith("auth")?"تأكد من الإنترنت ومن تفعيل Anonymous في Firebase Authentication.":SYNC.error.includes("permission")?"تحقق من قواعد Firestore (Rules).":"تحقق من الإنترنت."}</div>`; return; }
+  if(BE && BE.mode==="firebase") $("banner").innerHTML="";
+  if(!SYNC.online){ el.className="sync off"; el.textContent=`📴 بلا إنترنت${SYNC.pending?` – ${SYNC.pending} محفوظ محلياً`:""}`; }
+  else if(SYNC.pending){ el.className="sync wait"; el.textContent=`⏳ إرسال ${SYNC.pending}…`; }
+  else { el.className="sync ok"; el.textContent="🟢 متزامن"; }
+}
+addEventListener("online",onData); addEventListener("offline",onData);
+
+/* ================= القاعة ================= */
+function counts(){
+  const L=all(); let p=0,a=0;
+  L.forEach(s=>{const st=R(s.id).st; if(st==="p")p++; else if(st==="a")a++;});
+  return {n:L.length,p,a,un:L.length-p-a};
+}
+
+function card(s){
+  const r=R(s.id), m=mode(), fin=!!FIN();
+  let cls = r.st==="p" ? "ok" : r.st==="a" ? "no" : "";
+  let presume = "";
+  if(!r.st && !fin && m!=="both"){
+    cls = m==="abs" ? "pre-p" : "pre-a";
+    presume = `<div class="presume">${m==="abs"?"✔ سيُحسب حاضراً عند إنهاء التفقد":"✖ سيُحسب غائباً عند إنهاء التفقد"}</div>`;
+  }
+  // في وضع «تحديد الغائبين» يظهر زر غائب فقط، وفي وضع «تحديد الحاضرين» زر حاضر فقط. بعد الإنهاء يظهر الزرّان للتعديل.
+  const showP = fin || m!=="abs", showA = fin || m!=="pres";
+  const noteTxt = r.note==="id" ? NOTES.id : r.note==="other" ? (r.txt||"ملاحظة") : "";
+  const acts = (showP?`<button class="a-p ${r.st==="p"?"on":""}" data-act="p" data-id="${s.id}">حاضر</button>`:"")
+             + (showA?`<button class="a-a ${r.st==="a"?"on":""}" data-act="a" data-id="${s.id}">غائب</button>`:"");
+  const stName = {p:"حاضر",a:"غائب","":"بلا حالة"};
+  const autoTxt = r.auto ? (r.st==="p"?" · حضور تلقائي عند إنهاء التفقد":" · غياب تلقائي عند إنهاء التفقد") : "";
+  const edited = r.t && (r.st || r.note) ? `<div class="edited">🕒 ${hm(r.t)} – ${esc(r.by||"")}${r.prev!==undefined&&r.prev!==r.st?` · عُدِّل من «${stName[r.prev]||""}»`:""}${autoTxt}</div>` : "";
+  return `<div class="st ${cls}" id="st-${s.id}">
+    <div class="st-row">
+      <div class="idx">${s.cond?"ش":s.i}</div>
+      <div class="info">
+        <div class="nm">${esc(s.name)}</div>
+        <div class="meta">${s.num?`<span>🔢 ${esc(s.num)}</span>`:""}${tag(s.s)}${s.cond?`<span class="tag" style="background:#FFF3D9;color:#B26A00">تقديم شرطي</span>`:""}</div>
+      </div>
+      <div class="acts">
+        ${acts}
+        <button class="a-n ${noteTxt||openNote===s.id?"on":""}" data-act="n" data-id="${s.id}">ملاحظات</button>
+        ${s.cond?`<button class="a-del" data-act="del" data-id="${s.id}" title="حذف">🗑️</button>`:""}
+      </div>
+    </div>
+    ${MEDAL.has(s.num)?`<div class="medal">${MEDAL_TXT}</div>`:""}
+    ${noteTxt && openNote!==s.id?`<div class="notebadge">📝 ${esc(noteTxt)}</div>`:""}
+    ${openNote===s.id?`<div class="notebox">
+      <select data-note="${s.id}">
+        <option value="">— بدون ملاحظة —</option>
+        <option value="id" ${r.note==="id"?"selected":""}>${NOTES.id}</option>
+        <option value="other" ${r.note==="other"?"selected":""}>أخرى (كتابة يدوية)</option>
+      </select>
+      ${r.note==="other"?`<input data-txt="${s.id}" placeholder="اكتب الملاحظة هنا…" value="${esc(r.txt||"")}">`:""}
+    </div>`:""}
+    ${presume}
+    ${edited}
+  </div>`;
+}
+
+function renderHall(){
+  if(!S.ready) return;
+  const m=mode(), fin=FIN();
+  const list=all(), c=counts();
+  $("h-total").textContent = `${list.length} طالباً`;
+
+  // طريقة التفقد
+  $("modes").innerHTML = Object.entries(MODES).map(([k,v])=>`<button data-mode="${k}" class="${m===k?"on":""}" ${fin?"disabled":""}>${v.lbl}</button>`).join("");
+  $("mode-hint").innerHTML = fin
+    ? `🔒 طريقة التفقد: <b>${MODES[m].short}</b> — لتغييرها اضغط «إعادة فتح التفقد».`
+    : `💡 ${MODES[m].hint}`;
+
+  // العدّادات
+  const unLbl = fin ? "" : m==="abs" ? "سيُحسبون حضوراً" : m==="pres" ? "سيُحسبون غياباً" : "متبقٍ";
+  $("h-prog").innerHTML = `<span class="pill g">حاضر ${c.p}</span><span class="pill r">غائب ${c.a}</span>${c.un&&unLbl?`<span class="pill n">${unLbl} ${c.un}</span>`:""}`;
+
+  // الأزرار
+  $("h-actions").innerHTML = `<button class="btn gold sm" id="btn-add">＋ إضافة طالب (تقديم شرطي)</button>`
+    + (fin ? `<button class="btn ghost sm" id="btn-reopen">↺ إعادة فتح التفقد</button>`
+           : `<button class="btn pri sm" id="btn-finish">✔ إنهاء التفقد</button>`);
+  $("h-fin").innerHTML = fin ? `<div class="finbar"><span>✔ انتهى التفقد الساعة ${hm(fin)} — حاضر ${c.p} · غائب ${c.a}. يمكنك تعديل حالة أي طالب إذا حضر متأخراً.</span><button class="btn pri sm" data-print="1">🖨️ طباعة التقرير النهائي</button></div>` : "";
+
+  // القائمة
+  const raw=$("hq").value, q=norm(raw);
+  $("hq-clear").classList.toggle("hidden",!raw);
+  const f = s => { const st=R(s.id).st||""; return filter==="all" || (filter==="un"?!st:st===filter); };
+  const L = list.filter(s=>matches(s,q) && f(s));
+  let html = `<div class="sec-title">طلاب ${HALL} (${L.length}${L.length!==list.length?" من "+list.length:""})</div>`;
+  html += L.length ? `<div class="list">${L.map(card).join("")}</div>`
+        : `<div class="empty">${q?"لا يوجد طالب بهذا الاسم أو الرقم":"لا يوجد طلاب ضمن هذا التصنيف"}${q?`<br><br><button class="btn gold sm" data-addq="1">＋ إضافة «${esc(raw)}» كتقديم شرطي</button>`:""}</div>`;
+  $("h-list").innerHTML = html;
+}
+
+$("hq").addEventListener("input",()=>{openNote=null;renderHall();});
+$("hq-clear").addEventListener("click",()=>{$("hq").value="";renderHall();$("hq").focus();});
+document.querySelectorAll("[data-f]").forEach(c=>c.addEventListener("click",()=>{
+  filter=c.dataset.f; document.querySelectorAll("[data-f]").forEach(x=>x.classList.toggle("on",x===c)); renderHall();
+}));
+
+$("modes").addEventListener("click",e=>{
+  const b=e.target.closest("[data-mode]"); if(!b || FIN()) return;
+  const k=b.dataset.mode; if(k===mode()) return;
+  S.cfg=Object.assign({},S.cfg,{mode:k}); BE.setCfg({mode:k});
+  toast("طريقة التفقد: "+MODES[k].short);
+  renderHall();
+});
+
+$("v-hall").addEventListener("click",e=>{
+  if(e.target.closest("#btn-add")) openAdd("");
+  else if(e.target.closest("#btn-finish")) finishCheck();
+  else if(e.target.closest("#btn-reopen")) reopenCheck();
+  else if(e.target.closest("[data-print]")) printReport();
+});
+
+$("h-list").addEventListener("click",e=>{
+  if(e.target.closest("[data-addq]")){ openAdd($("hq").value.trim()); return; }
+  const b=e.target.closest("[data-act]"); if(!b) return;
+  const id=b.dataset.id, act=b.dataset.act, r=R(id), fin=!!FIN();
+  if(act==="p" || act==="a"){
+    if(r.st===act){
+      if(fin) return;                         // بعد الإنهاء لا تُلغى الحالة، بل تُبدَّل فقط
+      if(act==="p" && !confirm("إلغاء تسجيل الحضور لهذا الطالب؟")) return;
+      setRec(id,{st:""});
+    } else setRec(id,{st:act});
+  } else if(act==="n"){
+    openNote = openNote===id ? null : id;
+  } else if(act==="del"){
+    const c=S.conds[id];
+    if(c && confirm(`حذف الطالب «${c.name}» من قائمة التقديم الشرطي؟`)){
+      const nc=Object.assign({},c,{del:true,t:Date.now()}); S.conds[id]=nc; BE.put("conds",id,nc);
+      setRec(id,{st:""});
+    }
+  }
+  renderHall();
+});
+$("h-list").addEventListener("change",e=>{
+  const sel=e.target.closest("[data-note]");
+  if(sel){
+    const id=sel.dataset.note;
+    setRec(id,{note:sel.value, auto:R(id).auto});
+    renderHall();
+    const inp=document.querySelector(`[data-txt="${id}"]`); if(inp) inp.focus();
+  }
+});
+const txtTimers={};
+$("h-list").addEventListener("input",e=>{
+  const inp=e.target.closest("[data-txt]"); if(!inp) return;
+  const id=inp.dataset.txt, v=inp.value;
+  clearTimeout(txtTimers[id]);
+  txtTimers[id]=setTimeout(()=>setRec(id,{txt:v, auto:R(id).auto}),600);
+});
+
+/* ---------- إنهاء التفقد / إعادة فتحه ---------- */
+function finishCheck(){
+  const m=mode(), to=presumed();
+  const un=all().filter(s=>!R(s.id).st);
+  const c=counts();
+  const word = to==="p" ? "حاضرين" : "غائبين";
+  let msg = `إنهاء التفقد – ${HALL}؟\nطريقة التفقد: ${MODES[m].short}\n\n`;
+  msg += un.length ? `سيتم احتساب ${un.length} طالباً ${word} تلقائياً.\nالنتيجة النهائية: حاضر ${c.p+(to==="p"?un.length:0)} · غائب ${c.a+(to==="a"?un.length:0)}` : `تم تفقد جميع الطلاب: حاضر ${c.p} · غائب ${c.a}`;
+  msg += `\n\n(يمكن تعديل حالة أي طالب لاحقاً)`;
+  if(!confirm(msg)) return;
+  un.forEach(s=>setRec(s.id,{st:to,auto:true}));
+  const t=Date.now(); S.finished=Object.assign({},S.finished,{h0:t}); BE.finish(t);
+  toast(`تم إنهاء التفقد ✔`);
+  render(true);
+  setTimeout(()=>{ if(confirm("تم إنهاء التفقد ✔\nهل تريد طباعة / حفظ التقرير النهائي الآن؟")) printReport(); },250);
+}
+function reopenCheck(){
+  const autos=all().filter(s=>R(s.id).auto && R(s.id).st);
+  if(!confirm(`إعادة فتح التفقد؟\nسيُلغى التسجيل التلقائي لـ ${autos.length} طالباً ويعودون إلى «لم يُتفقد».\nالتسجيلات اليدوية تبقى كما هي.`)) return;
+  autos.forEach(s=>setRec(s.id,{st:"",auto:false}));
+  S.finished=Object.assign({},S.finished,{h0:null}); BE.finish(null);
+  toast("تمت إعادة فتح التفقد");
+  render(true);
+}
+
+/* ---------- إضافة طالب (تقديم شرطي) ---------- */
+function openAdd(prefill){
+  const m=$("modal"), isNum=/^\d+$/.test(prefill);
+  m.innerHTML = `<div class="box">
+    <h3>إضافة طالب – تقديم شرطي</h3>
+    <p class="muted" style="margin:0">طالب غير موجود في القائمة، يُضاف يدوياً إلى ${HALL} ويُسجَّل حاضراً.</p>
+    <div class="field"><label>الاسم الثلاثي *</label><input id="c-name" value="${esc(isNum?"":prefill)}" autocomplete="off"></div>
+    <div class="field"><label>الرقم الامتحاني (إن وُجد)</label><input id="c-num" inputmode="numeric" value="${isNum?esc(prefill):""}"></div>
+    <div class="field"><label>الاختصاص</label><select id="c-s"><option value="">— غير محدد —</option>${Object.entries(SUBJECTS).map(([k,v])=>`<option value="${k}">${v.name}</option>`).join("")}</select></div>
+    <div class="field"><label>ملاحظة</label><select id="c-note"><option value="">— بدون —</option><option value="id">${NOTES.id}</option></select></div>
+    <div class="row"><button class="btn pri" id="c-save">حفظ</button><button class="btn ghost" id="c-cancel">إلغاء</button></div>
+  </div>`;
+  m.classList.remove("hidden");
+  $("c-name").focus();
+  $("c-cancel").onclick=()=>{ m.classList.add("hidden"); render(true); };
+  $("c-save").onclick=()=>{
+    const name=$("c-name").value.replace(/\s+/g," ").trim();
+    if(!name){ $("c-name").focus(); return; }
+    const dup = STUDENTS.find(s=>s.key===norm(name));
+    if(dup && !confirm(`يوجد طالب بنفس الاسم في القائمة (رقم ${dup.num}).\nهل تريد إضافته كتقديم شرطي على أي حال؟`)) return;
+    const id="c_"+rid();
+    const c={id,name,num:$("c-num").value.trim(),s:$("c-s").value,hall:HALL,t:Date.now(),by:PREF.name||"مراقب",del:false};
+    S.conds[id]=c; BE.put("conds",id,c);
+    setRec(id,{st:"p",note:$("c-note").value});
+    m.classList.add("hidden"); $("hq").value="";
+    toast("تمت إضافة الطالب ✔"); render(true);
+  };
+}
+$("modal").addEventListener("click",e=>{ if(e.target.id==="modal"){ $("modal").classList.add("hidden"); render(true);} });
+
+/* ================= الحسابات ================= */
+function compute(){
+  const list=all(), mk=()=>({total:0,p:0,a:0,un:0,mp:0,ma:0,cond:0,checked:0});
+  const per={}; SUB_ORDER.forEach(k=>per[k]=mk());
+  const T=mk();
+  const L={absent:[],present:[],noid:[],cond:[],other:[],medal:[],all:list};
+  list.forEach(s=>{
+    const r=R(s.id), e=eff(s), P=per[SUBJECTS[s.s]?s.s:""];
+    [P,T].forEach(X=>{
+      X.total++; if(s.cond) X.cond++;
+      if(r.st){ X.checked++; if(r.st==="p") X.mp++; else X.ma++; } else X.un++;
+      if(e==="p") X.p++; else X.a++;
+    });
+    (e==="p"?L.present:L.absent).push(s);
+    if(s.cond) L.cond.push(s);
+    if(MEDAL.has(s.num)) L.medal.push(s);
+    if(r.note==="id") L.noid.push(s);
+    if(r.note==="other") L.other.push(s);
+  });
+  const subs=SUB_ORDER.filter(k=>per[k].total);
+  return {per,T,L,subs};
+}
+const presumeNote = T => {
+  if(!T.un) return "";
+  return presumed()==="p" ? `${T.un} طالباً لم يُسجَّل لهم شيء ويُحسبون حضوراً (طريقة: تحديد الغائبين فقط)` : `${T.un} طالباً لم يُسجَّل لهم حضور ويُحسبون غياباً`;
+};
+
+/* ================= لوحة المسؤول ================= */
+function renderAdmin(){
+  const {per,T,L,subs}=compute(), fin=FIN();
+  $("a-kpis").innerHTML = `
+    <div class="kpi"><b>${T.total}</b><span>العدد الكلي</span></div>
+    <div class="kpi y"><b>${fin?"✔":pct(T.checked,T.total)}</b><span>${fin?"انتهى التفقد "+hm(fin):`نسبة إنجاز التفقد (${T.checked}/${T.total})`}</span></div>
+    <div class="kpi g"><b>${T.p}</b><span>حاضر – ${pct(T.p,T.total)}</span></div>
+    <div class="kpi r"><b>${T.a}</b><span>غائب – ${pct(T.a,T.total)}</span></div>
+    <div class="kpi"><b>${T.un}</b><span>${fin?"لم يُتفقد":presumed()==="p"?"لم يُحدَّدوا (يُحسبون حضوراً)":"لم يُتفقد بعد (يُحسبون غياباً)"}</span></div>
+    <div class="kpi b"><b style="font-size:1rem">${MODES[mode()].short}</b><span>طريقة التفقد</span></div>
+    <div class="kpi"><b>${L.noid.length}</b><span>بدون وثيقة</span></div>
+    <div class="kpi"><b>${T.cond}</b><span>تقديم شرطي</span></div>`;
+  $("a-halls").innerHTML = subs.map(k=>{
+    const P=per[k];
+    return `<div class="hcard" style="cursor:default">
+      <div class="top"><b>${subName(k)}</b><span class="muted">${P.total} طالب</span></div>
+      <div class="pbar"><i style="width:${P.total?P.p/P.total*100:0}%;background:var(--green)"></i><i style="width:${P.total?P.a/P.total*100:0}%;background:var(--red)"></i></div>
+      <div class="nums"><span style="color:var(--green)">حاضر ${P.p} (${pct(P.p,P.total)})</span><span style="color:var(--red)">غائب ${P.a}</span></div>
+      <div class="last">تم تسجيل ${P.checked} من ${P.total} يدوياً/تلقائياً</div>
+    </div>`;
+  }).join("");
+  const byId={}; all().forEach(s=>byId[s.id]=s);
+  const items=Object.entries(S.recs).filter(([id,r])=>byId[id]&&r.t&&!r.auto);
+  if(fin) items.push(["__fin",{t:fin,fin:true}]);
+  items.sort((a,b)=>b[1].t-a[1].t); items.length=Math.min(items.length,40);
+  $("a-feed-n").textContent = `${Object.keys(S.recs).length} سجلاً`;
+  $("a-feed").innerHTML = items.length ? items.map(([id,r])=>{
+    if(r.fin) return `<div><span class="dot" style="background:var(--gold)"></span><span style="flex:1"><b>✔ انتهى التفقد</b> (غير المحدَّدين حُسبوا ${presumed()==="p"?"حضوراً":"غياباً"})</span><span class="tm">${hm(r.t)}</span></div>`;
+    const s=byId[id], col=r.st==="p"?"var(--green)":r.st==="a"?"var(--red)":"var(--muted)";
+    const what=r.st==="p"?"حاضر":r.st==="a"?"غائب":"أُلغيت الحالة";
+    return `<div><span class="dot" style="background:${col}"></span><span style="flex:1"><b>${esc(s.name)}</b> ← ${what}${r.prev!==undefined&&r.prev!==r.st&&r.prev?" (تعديل)":""}</span><span class="tm">${hm(r.t)} · ${esc(r.by||"")}</span></div>`;
+  }).join("") : `<div class="muted">لا توجد عمليات بعد.</div>`;
+}
+
+/* ================= الإحصائيات ================= */
+function renderStats(){
+  const {per,T,L,subs}=compute();
+  $("stats-note").innerHTML = FIN() ? `✔ انتهى التفقد الساعة ${hm(FIN())} — طريقة التفقد: <b>${MODES[mode()].short}</b>` : T.un ? `⏳ التفقد لم يُنهَ بعد: <b>${presumeNote(T)}</b>.` : `تم تفقد جميع الطلاب ✔`;
+  $("kpis").innerHTML = `
+    <div class="kpi"><b>${T.total}</b><span>العدد الكلي</span></div>
+    <div class="kpi g"><b>${T.p}</b><span>الحضور (${pct(T.p,T.total)})</span></div>
+    <div class="kpi r"><b>${T.a}</b><span>الغياب (${pct(T.a,T.total)})</span></div>
+    <div class="kpi y"><b>${pct(T.p,T.total)}</b><span>نسبة الحضور</span></div>
+    <div class="kpi r"><b>${pct(T.a,T.total)}</b><span>نسبة الغياب</span></div>
+    <div class="kpi"><b>${L.noid.length}</b><span>بدون وثيقة إثبات شخصية</span></div>
+    <div class="kpi"><b>${T.cond}</b><span>تقديم شرطي</span></div>
+    <div class="kpi b"><b>${L.medal.filter(s=>eff(s)==="p").length}/${L.medal.length}</b><span>حاملو الميدالية الحاضرون</span></div>`;
+  $("hall-table").innerHTML = subjTable(per,T,subs);
+  drawChart($("chart"),per,T,L,subs);
+}
+function subjTable(per,T,subs){
+  const row=(name,P)=>`<tr><td><b>${name}</b></td><td>${P.total}</td><td class="g">${P.p}</td><td class="r">${P.a}</td><td>${pct(P.p,P.total)}</td><td>${pct(P.a,P.total)}</td><td>${P.cond}</td></tr>`;
+  return `<div class="tbl-wrap"><table><thead><tr><th>الاختصاص</th><th>الكلي</th><th>الحضور</th><th>الغياب</th><th>نسبة الحضور</th><th>نسبة الغياب</th><th>شرطي</th></tr></thead>
+  <tbody>${subs.map(k=>row(subName(k),per[k])).join("")}</tbody><tfoot>${row("المجموع الكلي",T)}</tfoot></table></div>`;
+}
+
+function drawChart(cv,per,T,L,subs){
+  const W=cv.width,H=cv.height,c=cv.getContext("2d");
+  const F="'Cairo',system-ui,sans-serif";
+  const C={navy:"#14206B",green:"#2E9E5B",red:"#C8343B",blue:"#1E6FD9",gold:"#F2B705",muted:"#5F6787",line:"#DDE2F0",soft:"#E8EBF7"};
+  c.setTransform(1,0,0,1,0,0); c.direction="rtl";
+  c.fillStyle="#fff"; c.fillRect(0,0,W,H);
+  c.fillStyle=C.navy; c.fillRect(0,0,W,96);
+  c.fillStyle=C.gold; c.fillRect(0,96,W,5);
+  c.fillStyle="#fff"; c.textAlign="center"; c.textBaseline="middle";
+  c.font=`800 32px ${F}`; c.fillText("إحصائيات التفقد – المرحلة الثانية 2027",W/2,38);
+  c.font=`600 19px ${F}`; c.fillText("مكتب الأولمبياد العلمي السوري – درعا  |  "+CENTER+" – "+HALL+"  |  "+fmtTime(Date.now()),W/2,74);
+  const k=[["العدد الكلي",T.total,C.navy],["الحضور",T.p,C.green],["الغياب",T.a,C.red],["نسبة الحضور",pct(T.p,T.total),C.green],["نسبة الغياب",pct(T.a,T.total),C.red]];
+  const kw=(W-60-4*14)/5;
+  k.forEach(([lbl,val,col],i)=>{
+    const x=W-30-(i+1)*kw-i*14, y=122;
+    c.fillStyle="#F6F7FC"; roundRect(c,x,y,kw,96,14); c.fill();
+    c.fillStyle=col; roundRect(c,x,y,kw,6,3); c.fill();
+    c.fillStyle=col; c.font=`800 38px ${F}`; c.fillText(String(val),x+kw/2,y+46);
+    c.fillStyle=C.muted; c.font=`600 18px ${F}`; c.fillText(lbl,x+kw/2,y+80);
+  });
+  const bx0=40, bx1=780, by0=290, by1=680;
+  c.textAlign="right"; c.fillStyle=C.navy; c.font=`800 22px ${F}`; c.fillText("الحضور والغياب حسب الاختصاص",bx1,262);
+  const max=Math.max(1,...subs.map(h=>Math.max(per[h].p,per[h].a)));
+  const step=niceStep(max), top=Math.ceil(max/step)*step;
+  c.font=`600 15px ${F}`; c.textAlign="left";
+  for(let v=0; v<=top; v+=step){
+    const y=by1-(v/top)*(by1-by0);
+    c.strokeStyle=C.line; c.lineWidth=1; c.beginPath(); c.moveTo(bx0+30,y); c.lineTo(bx1,y); c.stroke();
+    c.fillStyle=C.muted; c.fillText(String(v),bx0-6,y);
+  }
+  const n=Math.max(subs.length,1), gw=(bx1-bx0-30)/n, bw=Math.min(40,gw*0.32);
+  subs.forEach((h,i)=>{
+    const P=per[h], cx=bx1-gw*(i+.5);
+    [[P.p,C.green,-1],[P.a,C.red,1]].forEach(([v,col,side])=>{
+      const bh=(v/top)*(by1-by0), x=cx+side*(bw/2+3)-bw/2;
+      c.fillStyle=col; roundRect(c,x,by1-bh,bw,Math.max(bh,0.01),6,true); c.fill();
+      c.fillStyle=col; c.textAlign="center"; c.font=`800 17px ${F}`; c.fillText(String(v),x+bw/2,by1-bh-14);
+    });
+    c.fillStyle=C.navy; c.font=`800 ${gw<110?15:18}px ${F}`; c.textAlign="center"; c.fillText(subName(h),cx,by1+24);
+    c.fillStyle=C.muted; c.font=`600 14px ${F}`; c.fillText(`${P.total} طالب – ${pct(P.p,P.total)}`,cx,by1+48);
+  });
+  const dx=990, dy=470, R1=150, R2=92;
+  c.textAlign="center"; c.fillStyle=C.navy; c.font=`800 22px ${F}`; c.fillText("النسبة الكلية",dx,262);
+  const tot=Math.max(T.total,1); let a0=-Math.PI/2;
+  [[T.p,C.green],[T.a,C.red]].forEach(([v,col])=>{
+    const a1=a0+v/tot*Math.PI*2; c.beginPath(); c.moveTo(dx,dy); c.arc(dx,dy,R1,a0,a1); c.closePath(); c.fillStyle=col; c.fill(); a0=a1;
+  });
+  if(!T.total){ c.beginPath(); c.arc(dx,dy,R1,0,Math.PI*2); c.fillStyle=C.soft; c.fill(); }
+  c.beginPath(); c.arc(dx,dy,R2,0,Math.PI*2); c.fillStyle="#fff"; c.fill();
+  c.fillStyle=C.green; c.font=`800 40px ${F}`; c.fillText(pct(T.p,T.total),dx,dy-8);
+  c.fillStyle=C.muted; c.font=`600 17px ${F}`; c.fillText("نسبة الحضور",dx,dy+30);
+  [["حضور",C.green,T.p],["غياب",C.red,T.a]].forEach(([t,col,v],i)=>{
+    const y=dy+R1+40+i*32;
+    c.fillStyle=col; roundRect(c,dx+70,y-10,20,20,5); c.fill();
+    c.fillStyle="#1B2140"; c.textAlign="right"; c.font=`700 18px ${F}`; c.fillText(`${t}: ${v} (${pct(v,T.total)})`,dx+60,y);
+  });
+  c.fillStyle=C.soft; c.fillRect(0,H-64,W,64);
+  c.fillStyle=C.navy; c.textAlign="center"; c.font=`700 19px ${F}`;
+  const tail = FIN() ? `انتهى التفقد ${hm(FIN())}` : (T.un ? (presumed()==="p"?`لم يُحدَّدوا (حُسبوا حضوراً): ${T.un}`:`لم يُتفقدوا (حُسبوا غياباً): ${T.un}`) : "تم تفقد الجميع");
+  c.fillText(`طريقة التفقد: ${MODES[mode()].short}   |   بدون وثيقة: ${L.noid.length}   |   تقديم شرطي: ${T.cond}   |   ${tail}`,W/2,H-32);
+}
+function roundRect(c,x,y,w,h,r,topOnly){
+  r=Math.min(r,h/2,w/2); c.beginPath();
+  c.moveTo(x+r,y); c.lineTo(x+w-r,y); c.quadraticCurveTo(x+w,y,x+w,y+r);
+  if(topOnly){ c.lineTo(x+w,y+h); c.lineTo(x,y+h); }
+  else { c.lineTo(x+w,y+h-r); c.quadraticCurveTo(x+w,y+h,x+w-r,y+h); c.lineTo(x+r,y+h); c.quadraticCurveTo(x,y+h,x,y+h-r); }
+  c.lineTo(x,y+r); c.quadraticCurveTo(x,y,x+r,y); c.closePath();
+}
+function niceStep(m){ for(const s of [1,2,5,10,20,25,50,100]) if(m/s<=8) return s; return 200; }
+
+/* ================= الملفات والتقارير ================= */
+const stamp = () => { const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}_${String(d.getHours()).padStart(2,"0")}${String(d.getMinutes()).padStart(2,"0")}`; };
+function downloadBlob(blob,name){
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name;
+  document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1500);
+}
+function exportPNG(){
+  const {per,T,L,subs}=compute(); const cv=$("chart"); drawChart(cv,per,T,L,subs);
+  cv.toBlob(b=>downloadBlob(b,`إحصائيات-التفقد-المرحلة2-${stamp()}.png`),"image/png");
+}
+$("btn-png").onclick=exportPNG; $("btn-png2").onclick=exportPNG;
+
+$("btn-csv").onclick=()=>{
+  const rows=[["م","الاسم","الرقم الامتحاني","الاختصاص","القاعة","الحالة","طريقة التسجيل","تقديم شرطي","ميدالية","ملاحظات","آخر تعديل","بواسطة"]];
+  all().forEach((s,i)=>{ const r=R(s.id), e=eff(s);
+    rows.push([i+1,s.name,s.num,SUBJECTS[s.s]?.name||"",HALL,e==="p"?"حاضر":"غائب",r.st?(r.auto?"تلقائي عند الإنهاء":"يدوي"):(e==="p"?"مفترض حاضر (لم يُحدَّد)":"مفترض غائب (لم يُتفقد)"),s.cond?"نعم":"",MEDAL.has(s.num)?"نعم":"",r.note==="id"?NOTES.id:r.note==="other"?(r.txt||""):"",r.t?fmtTime(r.t):"",r.by||""]);
+  });
+  const csv="﻿"+rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(",")).join("\r\n");
+  downloadBlob(new Blob([csv],{type:"text/csv;charset=utf-8"}),`التفقد-المرحلة2-${stamp()}.csv`);
+};
+$("btn-backup").onclick=()=>{
+  downloadBlob(new Blob([JSON.stringify({exam:EXAM_ID,at:Date.now(),recs:S.recs,conds:S.conds,finished:S.finished,cfg:S.cfg})],{type:"application/json"}),`نسخة-احتياطية-التفقد-المرحلة2-${stamp()}.json`);
+};
+
+async function printReport(){
+  try{ await document.fonts.ready; }catch(e){}
+  const {per,T,L,subs}=compute(); const cv=$("chart"); drawChart(cv,per,T,L,subs);
+  const img=cv.toDataURL("image/png");
+  const tbl=(rows,cols)=>rows.length?`<table><thead><tr><th>م</th>${cols.map(c=>`<th>${c[0]}</th>`).join("")}</tr></thead><tbody>${rows.map((s,i)=>`<tr><td>${i+1}</td>${cols.map(c=>c[1](s)).map(v=>v&&v.td?v.td:`<td>${v}</td>`).join("")}</tr>`).join("")}</tbody></table>`:`<p>لا يوجد.</p>`;
+  const nm=s=>esc(s.name)+(s.cond?" (شرطي)":""), num=s=>esc(s.num||"—"), sub=s=>SUBJECTS[s.s]?.name||"—";
+  const stx=s=>eff(s)==="p"?{td:`<td class="g">حاضر</td>`}:{td:`<td class="r">غائب</td>`};
+  const noteOf=s=>{const r=R(s.id); return r.note==="id"?NOTES.id:r.note==="other"?esc(r.txt||""):"";};
+  const fin=FIN();
+  const observers=[...new Set(Object.values(S.recs).filter(r=>!r.auto&&r.by).map(r=>r.by))];
+  $("print").innerHTML = `
+    <div class="p-head"><div><h1>تقرير الحضور والغياب – المرحلة الثانية 2027</h1><div>مكتب الأولمبياد العلمي السوري – درعا | ${CENTER} | ${HALL}</div></div><div>${fmtTime(Date.now())}</div></div>
+    <div class="info">طريقة التفقد: <b>${MODES[mode()].short}</b> — ${fin?`انتهى التفقد الساعة <b>${hm(fin)}</b>`:`<b>التفقد لم يُنهَ بعد</b>${T.un?` (${presumeNote(T)})`:""}`}${observers.length?` — المراقبون: ${observers.map(esc).join("، ")}`:""}</div>
+    <h2>الملخص</h2>
+    <p>العدد الكلي: <b>${T.total}</b> — الحضور: <b>${T.p}</b> (${pct(T.p,T.total)}) — الغياب: <b>${T.a}</b> (${pct(T.a,T.total)}) — بدون وثيقة: <b>${L.noid.length}</b> — تقديم شرطي: <b>${T.cond}</b></p>
+    ${subjTable(per,T,subs)}
+    <img src="${img}" alt="المخطط البياني" style="margin-top:10px">
+    <h2 class="pb">أسماء الطلاب الغائبين (${L.absent.length})</h2>${tbl(L.absent,[["الاسم الثلاثي",nm],["الرقم الامتحاني",num],["الاختصاص",sub],["ملاحظة",noteOf]])}
+    <h2>الطلاب الذين لا يملكون وثيقة إثبات شخصية (${L.noid.length})</h2>${tbl(L.noid,[["الاسم الثلاثي",nm],["الرقم الامتحاني",num],["الاختصاص",sub],["الحالة",stx]])}
+    <h2>الطلاب الحاصلون على ميدالية في مسار اليافعين (${L.medal.length})</h2>${tbl(L.medal,[["الاسم الثلاثي",nm],["الرقم الامتحاني",num],["الاختصاص",sub],["الحالة",stx]])}
+    <h2>الطلاب المقدّمون بشكل شرطي (${L.cond.length})</h2>${tbl(L.cond,[["الاسم الثلاثي",nm],["الرقم الامتحاني",num],["الاختصاص",sub],["الحالة",stx],["ملاحظة",noteOf]])}
+    <h2>ملاحظات أخرى (${L.other.length})</h2>${tbl(L.other,[["الاسم الثلاثي",nm],["الرقم الامتحاني",num],["الملاحظة",s=>esc(R(s.id).txt||"")]])}
+    <h2 class="pb">الكشف الكامل – ${HALL} (${T.total})</h2>${tbl(L.all,[["الاسم الثلاثي",nm],["الرقم الامتحاني",num],["الاختصاص",sub],["الحالة",stx],["ملاحظة",noteOf]])}
+    <div class="sig"><span>المراقب: ....................</span><span>رئيس المركز الامتحاني: ....................</span><span>التوقيع: ....................</span></div>`;
+  const old=document.title; document.title=`تقرير-التفقد-المرحلة2-${stamp()}`;
+  setTimeout(()=>{ window.print(); document.title=old; },300);
+}
+$("btn-print").onclick=printReport;
+
+$("btn-reset").onclick=async()=>{
+  if(!confirm("سيتم حذف كل بيانات التفقد من قاعدة البيانات لكل الأجهزة. هل أنت متأكد؟")) return;
+  if(prompt("للتأكيد اكتب كلمة: مسح")!=="مسح") return;
+  try{ await BE.resetAll(); toast("تم المسح"); }catch(e){ alert("تعذّر المسح: "+(e.code||e.message)); }
+};
+
+/* ================= الإعدادات ================= */
+function renderSettings(){
+  $("s-name").value = PREF.name||"";
+  if(BE && BE.mode==="local"){
+    $("s-admin").innerHTML = `<p class="muted">الوضع المحلي: كل الصلاحيات مفعّلة على هذا الجهاز. لتفعيل المزامنة اللحظية أضف إعدادات Firebase في أعلى الملف.</p>`;
+  } else if(IS_ADMIN){
+    $("s-admin").innerHTML = `<p>أنت مسجّل كمسؤول ✔</p><button class="btn ghost sm" id="adm-out">تسجيل الخروج</button>`;
+    $("adm-out").onclick=async()=>{ await BE.adminLogout(); toast("تم تسجيل الخروج"); };
+  } else {
+    $("s-admin").innerHTML = `<div class="field" style="margin-top:0"><label>البريد الإلكتروني</label><input id="adm-email" type="email" dir="ltr" autocomplete="username"></div>
+      <div class="field"><label>كلمة المرور</label><input id="adm-pw" type="password" dir="ltr" autocomplete="current-password"></div>
+      <button class="btn pri sm" id="adm-in" style="margin-top:10px">دخول</button>`;
+    $("adm-in").onclick=async()=>{
+      try{ await BE.adminLogin($("adm-email").value.trim(),$("adm-pw").value); toast("مرحباً بك 👑"); go("admin"); }
+      catch(e){ alert("فشل الدخول: "+(e.code||e.message)); }
+    };
+  }
+  const st = BE?.mode==="local" ? "وضع محلي (بدون مزامنة)" : SYNC.error ? "خطأ: "+SYNC.error : !navigator.onLine ? "غير متصل — التعديلات محفوظة على الجهاز وستُرسل تلقائياً عند عودة الإنترنت" : SYNC.pending ? `متصل — جارٍ إرسال ${SYNC.pending} تعديل` : "متصل ومتزامن ✔";
+  $("s-status").innerHTML = `${st}<br>رمز الجهاز: ${PREF.dev} · الامتحان: ${EXAM_ID}`;
+}
+$("s-name-save").onclick=()=>{ PREF.name=$("s-name").value.trim(); lsSet(PREF_KEY,PREF); updateRoleUI(); toast("تم الحفظ ✔"); };
+
+function askName(){
+  if(PREF.name) return;
+  const m=$("modal");
+  m.innerHTML=`<div class="box"><h3>أهلاً بك 👋</h3><p class="muted" style="margin:0">اكتب اسمك ليظهر مع كل عملية تفقد تقوم بها.</p>
+    <div class="field"><label>اسم المراقب</label><input id="n-name" autocomplete="name"></div>
+    <div class="row"><button class="btn pri" id="n-ok">متابعة</button></div></div>`;
+  m.classList.remove("hidden"); $("n-name").focus();
+  const ok=()=>{ const v=$("n-name").value.trim(); if(!v){$("n-name").focus();return;} PREF.name=v; lsSet(PREF_KEY,PREF); m.classList.add("hidden"); updateRoleUI(); render(true); };
+  $("n-ok").onclick=ok; $("n-name").addEventListener("keydown",e=>{ if(e.key==="Enter") ok(); });
+}
+
+/* ================= بدء التشغيل ================= */
+(async function boot(){
+  const hasCfg = FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.projectId;
+  if(hasCfg){
+    try{ BE = await FirebaseBackend(FIREBASE_CONFIG); }
+    catch(e){
+      console.error(e);
+      $("banner").innerHTML = `<div class="err">تعذّر تحميل نظام المزامنة (تحقق من الإنترنت ثم أعد فتح الصفحة). يعمل النظام الآن محلياً على هذا الجهاز فقط.</div>`;
+      BE = LocalBackend(); IS_ADMIN=true;
+    }
+  } else {
+    BE = LocalBackend(); IS_ADMIN=true;
+    $("banner").innerHTML = `<div class="warn">💾 وضع تجريبي: البيانات تُحفظ على هذا الجهاز فقط. أضف إعدادات Firebase في أعلى الملف لتفعيل المزامنة اللحظية بين الأجهزة.</div>`;
+  }
+  await BE.start();
+  updateRoleUI(); renderSync(); go(view);
+  askName();
+  if(document.fonts) document.fonts.ready.then(()=>{ if(view==="stats") renderStats(); });
+  if("serviceWorker" in navigator && location.protocol==="https:") navigator.serviceWorker.register("sw.js").catch(()=>{});
+})();
+window.__dbg = {S,compute,setRec:(...a)=>setRec(...a)};
+</script>
+</body>
+</html>
